@@ -88,7 +88,7 @@ class ExperienceLevelEnum(str, PyEnum):
 
 class EquipmentEnum(str, PyEnum):
     BODYWEIGHT = "bodyweight"
-    DUMBBELLS = "dumbbells"
+    DUMBBELLS = "dumbbell"
     KETTLEBELLS = "kettlebells"
     RESISTANCE_BANDS = "resistance_bands"
     BARBELL = "barbell"

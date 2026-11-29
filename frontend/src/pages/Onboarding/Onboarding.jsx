@@ -376,9 +376,6 @@ function Onboarding() {
       primary_goal: formData.goal,
       experience_level: formData.experience,
       equipment_available: formData.equipment,
-      preferred_workout_days: formData.workout_days.map((day) =>
-        day.toLowerCase()
-      ),
       session_duration: Number(formData.session_duration),
     };
 
