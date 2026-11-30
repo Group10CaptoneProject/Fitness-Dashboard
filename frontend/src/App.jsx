@@ -19,7 +19,7 @@ import Planner from "./pages/Planner/Planner";
 import { applyTheme, getGuestTheme, fetchAccountTheme} from "./utils/theme";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:8888"
+  process.env.REACT_APP_API_URL?.trim() || "http://localhost:8888"
 ).replace(/\/+$/, "");
 
 
