@@ -16,6 +16,7 @@ import {
   User
 } from "lucide-react";
 import styles from "./MainNav.module.css";
+import { applyTheme, getStoredTheme } from "../../utils/theme";
 
 function MainNav({ username }) {
   const navigate = useNavigate();
@@ -50,7 +51,10 @@ function MainNav({ username }) {
     localStorage.removeItem("user_name");
     localStorage.removeItem("username");
     localStorage.removeItem("name");
-
+  
+    // Keep the last logged-in account's theme after logout.
+    applyTheme(getStoredTheme());
+  
     setDropdownOpen(false);
     navigate("/login", { replace: true });
   }

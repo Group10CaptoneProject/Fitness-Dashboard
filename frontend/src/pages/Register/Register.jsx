@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import styles from "./Register.module.css";
 import { Dumbbell } from "lucide-react";
+import GuestThemeSwitch from "../../component/GuestThemeSwitch/GuestThemeSwitch";
 
 // Local backend URL for development (port 8888)
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8888";
@@ -89,6 +90,7 @@ function Register() {
 
   return (
     <div className={styles["register-page"]}>
+      <GuestThemeSwitch />
       <div className={styles["register-layout"]}>
         <div className={styles["hero-panel"]}>
           <div className={styles["home-logo"]}>

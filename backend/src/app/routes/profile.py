@@ -6,6 +6,7 @@ import importlib
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic import BaseModel, Field
 
 from ..db import (
     get_db,
@@ -445,3 +446,45 @@ async def change_password(password_data: PasswordChange, current_user: User = De
         raise HTTPException(status_code=500, detail="Could not update password.")
 
     return {"message": "Password updated."}
+
+# User-specific light/dark mode preference
+class ThemeUpdate(BaseModel):
+    theme: str = Field(..., pattern="^(light|dark)$")
+
+
+class ThemeResponse(BaseModel):
+    theme: str
+
+
+# Get the logged-in user's saved theme.
+@router.get("/theme", response_model=ThemeResponse)
+async def get_user_theme(
+    current_user: User = Depends(get_current_user),
+):
+    return ThemeResponse(theme=current_user.theme or "light")
+
+
+# Update the logged-in user's saved theme.
+@router.patch("/theme", response_model=ThemeResponse)
+async def update_user_theme(
+    theme_data: ThemeUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    current_user.theme = theme_data.theme
+
+    try:
+        await db.commit()
+        await db.refresh(current_user)
+    except Exception:
+        await db.rollback()
+        logger.exception(
+            "Could not save theme for user %s",
+            current_user.user_id,
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save your theme preference.",
+        )
+
+    return ThemeResponse(theme=current_user.theme)

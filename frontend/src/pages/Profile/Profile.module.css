@@ -19,6 +19,10 @@
 
 /* Page title */
 .pageHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
   margin: 0 0 22px;
 }
 
@@ -824,4 +828,312 @@
   .confirmActions button {
     flex: 1;
   }
+}
+
+/* Light / dark mode switch */
+.themeSwitchWrapper {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.themeSwitchLabel {
+  min-width: 82px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.themeSwitch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 52px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #e2e8f0;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.themeThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  color: #d97706;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.themeSwitch[aria-checked="true"] {
+  border-color: #2455c6;
+  background: #2455c6;
+}
+
+.themeSwitch[aria-checked="true"] .themeThumb {
+  transform: translateX(24px);
+  background: #0f172a;
+  color: #cfe0ff;
+}
+
+.themeSwitch:focus-visible {
+  outline: 2px solid #2455c6;
+  outline-offset: 3px;
+}
+
+/* Dark mode: only applies when the page is switched to dark, so light mode is untouched */
+.page[data-theme="dark"] {
+  background: #0b1220;
+  color: #e5e9f2;
+  color-scheme: dark;
+}
+
+.page[data-theme="dark"] .themeSwitchLabel {
+  color: #cbd5e1;
+}
+
+.page[data-theme="dark"] .themeSwitch {
+  border-color: #2d3b57;
+  background: #1e293b;
+}
+
+.page[data-theme="dark"] .themeSwitch[aria-checked="true"] {
+  border-color: #3b6fd8;
+  background: #2455c6;
+}
+
+.page[data-theme="dark"] .eyebrow {
+  color: #7fa8ff;
+}
+
+.page[data-theme="dark"] .pageHeading h1 {
+  color: #f1f5f9;
+}
+
+.page[data-theme="dark"] .pageHeading p,
+.page[data-theme="dark"] .loadingText,
+.page[data-theme="dark"] .cardHeading p,
+.page[data-theme="dark"] .infoLabel,
+.page[data-theme="dark"] .deleteSection p,
+.page[data-theme="dark"] .modalHeader p,
+.page[data-theme="dark"] .confirmHeader p {
+  color: #94a3b8;
+}
+
+.page[data-theme="dark"] .pageError {
+  border-color: #7f1d1d;
+  background: #2a1518;
+  color: #fca5a5;
+}
+
+/* Cards */
+.page[data-theme="dark"] .card {
+  border-color: #243049;
+  background: #111a2c;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+
+.page[data-theme="dark"] .iconBadge {
+  background: #1a2744;
+  color: #8bb2ff;
+}
+
+.page[data-theme="dark"] .cardHeading h2,
+.page[data-theme="dark"] .infoValue,
+.page[data-theme="dark"] .passwordPanelHeading h3,
+.page[data-theme="dark"] .deleteSection h3,
+.page[data-theme="dark"] .modalHeader h2,
+.page[data-theme="dark"] .confirmHeader h2 {
+  color: #f1f5f9;
+}
+
+.page[data-theme="dark"] .subHeading {
+  color: #a9b6cc;
+}
+
+.page[data-theme="dark"] .field label,
+.page[data-theme="dark"] .groupLabel {
+  color: #cbd5e1;
+}
+
+.page[data-theme="dark"] .hint,
+.page[data-theme="dark"] .unit {
+  color: #8a99b3;
+}
+
+/* Small link-style buttons */
+.page[data-theme="dark"] .textButton {
+  color: #8bb2ff;
+}
+
+.page[data-theme="dark"] .textButton:hover {
+  background: #1a2744;
+}
+
+.page[data-theme="dark"] .textButton:focus-visible,
+.page[data-theme="dark"] .primaryButton:focus-visible,
+.page[data-theme="dark"] .secondaryButton:focus-visible,
+.page[data-theme="dark"] .themeSwitch:focus-visible {
+  outline-color: #8bb2ff;
+}
+
+/* Change password panel */
+.page[data-theme="dark"] .passwordPanel {
+  border-color: #243049;
+  background: #0e1626;
+}
+
+/* Inputs, dropdowns and the equipment button */
+.page[data-theme="dark"] .field input,
+.page[data-theme="dark"] .inlineForm input,
+.page[data-theme="dark"] .selectWrapper select,
+.page[data-theme="dark"] .equipmentButton {
+  border-color: #2d3b57;
+  background: #0b1424;
+  color: #e5e9f2;
+}
+
+.page[data-theme="dark"] .field input::placeholder,
+.page[data-theme="dark"] .inlineForm input::placeholder {
+  color: #6b7a96;
+}
+
+.page[data-theme="dark"] .field input:focus,
+.page[data-theme="dark"] .inlineForm input:focus,
+.page[data-theme="dark"] .selectWrapper select:focus,
+.page[data-theme="dark"] .equipmentButton:focus-visible {
+  border-color: #5b8def;
+  box-shadow: 0 0 0 3px rgb(107 155 255 / 25%);
+}
+
+.page[data-theme="dark"] .selectIcon,
+.page[data-theme="dark"] .equipmentButton svg {
+  color: #94a3b8;
+}
+
+.page[data-theme="dark"] .equipmentButton:hover {
+  border-color: #4c6ca8;
+}
+
+/* Equipment and workout day buttons */
+.page[data-theme="dark"] .chip span {
+  border-color: #2d3b57;
+  background: #0b1424;
+  color: #cbd5e1;
+}
+
+.page[data-theme="dark"] .chip:hover span {
+  border-color: #4c6ca8;
+  background: #14203a;
+}
+
+.page[data-theme="dark"] .chip input:checked + span {
+  border-color: #5b8def;
+  background: #1a2f5c;
+  color: #cfe0ff;
+}
+
+.page[data-theme="dark"] .chip input:focus-visible + span {
+  outline-color: #8bb2ff;
+}
+
+/* Popups */
+.page[data-theme="dark"] .modalOverlay {
+  background: rgb(0 0 0 / 60%);
+}
+
+.page[data-theme="dark"] .equipmentModal,
+.page[data-theme="dark"] .confirmModal {
+  background: #111a2c;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 55%);
+}
+
+.page[data-theme="dark"] .modalClose {
+  color: #94a3b8;
+}
+
+.page[data-theme="dark"] .modalClose:hover {
+  background: #1a2744;
+  color: #8bb2ff;
+}
+
+.page[data-theme="dark"] .modalOverlay .modalOption {
+  border-color: #2d3b57;
+  color: #cbd5e1;
+}
+
+.page[data-theme="dark"] .modalOverlay .modalOption:hover {
+  border-color: #4c6ca8;
+  background: #14203a;
+}
+
+.page[data-theme="dark"] .modalOverlay .modalOption:has(input:checked) {
+  border-color: #5b8def;
+  background: #1a2f5c;
+  color: #cfe0ff;
+}
+
+/* Delete account */
+.page[data-theme="dark"] .deleteSection,
+.page[data-theme="dark"] .footerActions {
+  border-top-color: #243049;
+}
+
+.page[data-theme="dark"] .dangerOutlineButton {
+  border-color: #7f2a2a;
+  background: transparent;
+  color: #f87171;
+}
+
+.page[data-theme="dark"] .dangerOutlineButton:hover {
+  border-color: #b94a4a;
+  background: #2a1518;
+}
+
+.page[data-theme="dark"] .dangerBadge {
+  background: #3a1a1f;
+  color: #f87171;
+}
+
+.page[data-theme="dark"] .confirmList {
+  background: #0e1626;
+  color: #b8c4d8;
+}
+
+/* Buttons and messages */
+.page[data-theme="dark"] .secondaryButton {
+  border-color: #2d3b57;
+  background: #0b1424;
+  color: #cbd5e1;
+}
+
+.page[data-theme="dark"] .secondaryButton:hover:not(:disabled) {
+  border-color: #4c6ca8;
+  background: #14203a;
+}
+
+.page[data-theme="dark"] .messageError {
+  color: #f87171;
+}
+
+.page[data-theme="dark"] .messageSuccess {
+  color: #4ade80;
 }

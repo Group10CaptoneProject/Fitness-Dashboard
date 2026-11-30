@@ -1,9 +1,15 @@
-import { useState , useEffect } from "react";
+
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { ReactTyped } from "react-typed";
 import { Dumbbell } from "lucide-react";
 import styles from "./Login.module.css";
 import { useSearchParams } from "react-router";
+import GuestThemeSwitch from "../../component/GuestThemeSwitch/GuestThemeSwitch";
+import {
+  applyTheme,
+  getStoredTheme,
+} from "../../utils/theme";
 
 // Local backend URL for development (port 8888)
 const API_URL = (
@@ -21,9 +27,9 @@ function Login() {
   const [searchParams] = useSearchParams();
   const reason = searchParams.get("reason");
 
-  useEffect(() =>{
-    if (reason === "expired"){
-      setError("Your session is expired or invalid. Please log in again")
+  useEffect(() => {
+    if (reason === "expired") {
+      setError("Your session is expired or invalid. Please log in again");
     }
   }, [reason]);
 
@@ -62,16 +68,39 @@ function Login() {
         return;
       }
 
-
-
+      // Save the logged-in user's account information.
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("user_id", String(data.user_id));
       localStorage.setItem("username", data.username || "");
       localStorage.setItem("user_name", data.username || "");
 
+      // Load THIS user's saved theme from the backend,
+      // but do not apply it to the login page yet.
+      let accountTheme = getStoredTheme();
+
+      try {
+        const themeResponse = await fetch(`${API_URL}/profile/theme`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${data.access_token}`,
+          },
+        });
+
+        if (!themeResponse.ok) {
+          throw new Error("Could not load account theme.");
+        }
+
+        const themeData = await themeResponse.json();
+
+        accountTheme = themeData.theme === "dark" ? "dark" : "light";
+      } catch (themeError) {
+        console.error("Could not load account theme:", themeError);
+      }
+
       // Ask the backend whether THIS user has finished onboarding.
       // (Read-only endpoint: it does not create a profile row.)
       let isActuallyOnboarded = false;
+
       try {
         const statusResponse = await fetch(
           `${API_URL}/profile/onboarding-status`,
@@ -87,10 +116,22 @@ function Login() {
           isActuallyOnboarded = statusData.is_onboarded === true;
         }
       } catch (statusErr) {
-        // The onboarding page checks the backend again, so an onboarded user is still redirected to /entry if this request failed.
-        console.error("Could not fetch onboarding status from backend:", statusErr);
+        // The onboarding page checks the backend again, so an onboarded
+        // user is still redirected to /entry if this request failed.
+        console.error(
+          "Could not fetch onboarding status from backend:",
+          statusErr
+        );
       }
 
+      // Apply the account's theme only after the login page is finished.
+      applyTheme(accountTheme);
+
+      // Save the account's theme locally so guest pages
+      // retain this theme after the user logs out.
+      localStorage.setItem("theme", accountTheme);
+
+      // Navigate based on the user's onboarding status.
       if (isActuallyOnboarded) {
         navigate("/entry", { replace: true });
       } else {
@@ -109,6 +150,8 @@ function Login() {
 
   return (
     <div className={styles["login-page"]}>
+      <GuestThemeSwitch />
+
       <div className={styles["login-layout"]}>
         {/* Left blue section */}
         <section className={styles["hero-panel"]}>
@@ -131,7 +174,7 @@ function Login() {
               score that helps you decide how hard to train today.
             </p>
 
-            <p className="typed-text">
+            <p className={styles["typed-text"]}>
               <span className={styles["typed-label"]}>
                 Training Tip:
               </span>{" "}

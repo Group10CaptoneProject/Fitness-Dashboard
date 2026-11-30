@@ -208,3 +208,39 @@
 
 
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .description {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .pagination button {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .pagination button:hover:not(:disabled) {
+    background: #14203a;
+}
+
+:global(html[data-theme="dark"]) .log-section {
+    border-color: #243049;
+    background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .table th,
+:global(html[data-theme="dark"]) .table td {
+    border-bottom-color: #243049;
+}
+
+@media (max-width: 768px) {
+    :global(html[data-theme="dark"]) .table tbody tr {
+        border-color: #243049;
+    }
+
+    :global(html[data-theme="dark"]) .table td:first-child {
+        color: #94a3b8;
+    }
+}

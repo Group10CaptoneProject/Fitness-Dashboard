@@ -1,3 +1,4 @@
+
 :global(*) {
   box-sizing: border-box;
 }
@@ -36,18 +37,21 @@
   padding: 0;
 }
 
-/* 
+/*
 Left Blue Section
 */
 
 .hero-panel {
   min-height: 100vh;
+  position: relative;
+  overflow: hidden;
 
   display: flex;
   align-items: center;
 
   padding: 70px 7.2vw;
 
+  /* Keep the original background image */
   background:
     linear-gradient(
       rgba(23, 104, 220, 0.8),
@@ -65,6 +69,9 @@ Left Blue Section
   max-width: 670px;
 
   margin-top: -20px;
+
+  position: relative;
+  z-index: 1;
 }
 
 .hero-content h1 {
@@ -74,41 +81,49 @@ Left Blue Section
 
   font-size: clamp(54px, 4.5vw, 78px);
   font-weight: 700;
+  line-height: 1.12;
 }
 
-.hero-content p {
+.hero-content > p:not(.typed-text) {
   max-width: 670px;
 
   color: #d8e7ff;
-  
+
   font-size: clamp(18px, 1.3vw, 23px);
+  line-height: 1.6;
 }
 
+/* Training Tip */
 .typed-text {
   max-width: 670px;
 
-  margin-top: 28px;
+  margin-top: 32px;
 
   color: #ffffff;
 
   font-size: clamp(16px, 1.1vw, 20px);
   font-weight: 500;
+  line-height: 1.6;
 
-  padding-left: 14px;
+  padding: 16px 20px;
 
   border-left: 3px solid #ffffff;
+  border-radius: 0 8px 8px 0;
+
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(5px);
 }
 
 .typed-label {
-  font-weight: 600;
+  font-weight: 700;
 
   margin-right: 4px;
 
   color: #facc15;
 }
 
-/* 
-Right White Section 
+/*
+Right White Section
 */
 
 .form-panel {
@@ -166,7 +181,7 @@ Right White Section
   width: 100%;
 }
 
-/* Email and Possword Labels */
+/* Email and Password Labels */
 .login-card label {
   display: block;
 
@@ -204,6 +219,11 @@ Right White Section
   color: #a7a7a7;
 }
 
+.login-card input:focus {
+  border-color: #216cda;
+  box-shadow: 0 0 0 3px rgba(33, 108, 218, 0.12);
+}
+
 /* Sign In button */
 .login-card button {
   display: block;
@@ -222,10 +242,17 @@ Right White Section
   color: #ffffff;
 
   font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .login-card button:hover {
   background: #185fc7;
+}
+
+.login-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 /* Forgot password and Create account Button */
@@ -248,12 +275,15 @@ Right White Section
 .form-links a:hover {
   text-decoration: underline;
 }
-.home-logo{
+
+.home-logo {
   position: absolute;
   top: 2rem;
   left: 2rem;
+  z-index: 2;
 }
-.home-logo a{
+
+.home-logo a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -264,18 +294,110 @@ Right White Section
   font-weight: 600;
   line-height: 1;
 }
+
+/* Dark Mode */
+
+/* Keep the original background image */
+:global(html[data-theme="dark"]) .hero-panel {
+  background:
+    linear-gradient(
+      rgba(8, 18, 38, 0.88),
+      rgba(13, 30, 55, 0.88)
+    ),
+    url("/images/login-background.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+:global(html[data-theme="dark"]) .hero-content h1 {
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .hero-content > p:not(.typed-text) {
+  color: #c5d2e5;
+}
+
+:global(html[data-theme="dark"]) .typed-text {
+  color: #e2e8f0;
+
+  background: rgba(255, 255, 255, 0.06);
+
+  border-left-color: #60a5fa;
+
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+:global(html[data-theme="dark"]) .typed-label {
+  color: #facc15;
+}
+
+:global(html[data-theme="dark"]) .home-logo a {
+  color: #f8fafc;
+}
+
+/* Right Login Section */
+:global(html[data-theme="dark"]) .login-page,
+:global(html[data-theme="dark"]) .form-panel {
+  background: #0b1220;
+}
+
+:global(html[data-theme="dark"]) .login-card {
+  border: 1px solid #26354d;
+  background: #111a2c;
+  box-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme="dark"]) .login-card h2,
+:global(html[data-theme="dark"]) .login-card label {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .subtitle {
+  color: #a8b4c8;
+}
+
+:global(html[data-theme="dark"]) .login-card input {
+  border-color: #475569;
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .login-card input::placeholder {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .login-card input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+
+:global(html[data-theme="dark"]) .form-links a {
+  color: #60a5fa;
+}
+
+:global(html[data-theme="dark"]) .login-card button {
+  background: #2563eb;
+}
+
+:global(html[data-theme="dark"]) .login-card button:hover {
+  background: #1d4ed8;
+}
+
 /* For mobile responsiveness */
 /* hides left cover on mobile */
 @media (max-width: 768px) {
   .login-layout {
     grid-template-columns: 1fr;
   }
+
   .hero-panel {
     display: none;
   }
+
   .login-card {
     max-width: 410px;
     padding: 32px 24px;
   }
 }
-

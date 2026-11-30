@@ -1489,3 +1489,198 @@
     font-size: 13px;
   }
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .page {
+  background: #0b1220;
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .pageHeading h1 {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .pageHeading p {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .dateDisplay {
+  border-color: #2d3b57;
+  background: #111a2c;
+  color: #e5e9f2;
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .dateDisplay:hover {
+  border-color: #5b8def;
+  background: #14203a;
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .dateDisplay:focus-visible {
+  outline-color: rgb(107 155 255 / 35%);
+  border-color: #5b8def;
+}
+
+:global(html[data-theme="dark"]) .dateIcon {
+  color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .dateText {
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .card {
+  border-color: #243049;
+  background: #111a2c;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+
+:global(html[data-theme="dark"]) .sectionNumber {
+  background: #1a2744;
+  color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .sectionHeading h2 {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .sectionHeading p {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .selectWrapper select {
+  border-color: #2d3b57;
+  background: #0b1424;
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .selectWrapper select:disabled {
+  background: #0e1626;
+  color: #5d6b85;
+}
+
+:global(html[data-theme="dark"]) .selectIcon {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .field input,
+:global(html[data-theme="dark"]) .durationContent input,
+:global(html[data-theme="dark"]) .heartRateField input,
+:global(html[data-theme="dark"]) .ratingValue {
+  border-color: #2d3b57;
+  background: #0b1424;
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .field input::placeholder,
+:global(html[data-theme="dark"]) .durationContent input::placeholder,
+:global(html[data-theme="dark"]) .heartRateField input::placeholder {
+  color: #6b7a96;
+}
+
+:global(html[data-theme="dark"]) .selectWrapper select:focus,
+:global(html[data-theme="dark"]) .field input:focus,
+:global(html[data-theme="dark"]) .durationContent input:focus,
+:global(html[data-theme="dark"]) .heartRateField input:focus,
+:global(html[data-theme="dark"]) .ratingValue:focus {
+  border-color: #5b8def;
+  box-shadow: 0 0 0 3px rgb(107 155 255 / 25%);
+}
+
+:global(html[data-theme="dark"]) .roundIcon {
+  background: #1a2744;
+  color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .ratingLabel,
+:global(html[data-theme="dark"]) .heartRateField label,
+:global(html[data-theme="dark"]) .field label,
+:global(html[data-theme="dark"]) .durationContent label,
+:global(html[data-theme="dark"]) .difficultyContent > label {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .ratingLabel span,
+:global(html[data-theme="dark"]) .field label span,
+:global(html[data-theme="dark"]) .difficultyContent > label span,
+:global(html[data-theme="dark"]) .durationContent label span {
+  color: #8a99b3;
+}
+
+:global(html[data-theme="dark"]) .unit,
+:global(html[data-theme="dark"]) .inputWithUnit > span {
+  color: #8a99b3;
+}
+
+:global(html[data-theme="dark"]) .rangeInput {
+  background: linear-gradient(to right, #4f86f0, #4f86f0) no-repeat, #26344d;
+  background-size: var(--range-progress, 50%) 100%;
+}
+
+:global(html[data-theme="dark"]) .easy {
+  background: #12301f;
+  color: #4ade80;
+}
+
+:global(html[data-theme="dark"]) .medium {
+  background: #33280d;
+  color: #fbbf24;
+}
+
+:global(html[data-theme="dark"]) .hard {
+  background: #3a1a1f;
+  color: #f87171;
+}
+
+:global(html[data-theme="dark"]) .workoutScroll {
+  scrollbar-color: #3a4a68 transparent;
+}
+
+:global(html[data-theme="dark"]) .workoutScroll::-webkit-scrollbar-thumb {
+  background: #3a4a68;
+}
+
+:global(html[data-theme="dark"]) .exerciseCard {
+  border-color: #243049;
+  background: #0e1626;
+}
+
+:global(html[data-theme="dark"]) .exerciseCardHeading {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .deleteExerciseButton {
+  border-color: #7f2a2a;
+  background: transparent;
+  color: #f87171;
+}
+
+:global(html[data-theme="dark"]) .deleteExerciseButton:hover {
+  background: #2a1518;
+}
+
+:global(html[data-theme="dark"]) .addExerciseButton {
+  border-color: #3b5aa0;
+  background: #0e1626;
+  color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .addExerciseButton:hover {
+  border-color: #5b8def;
+  background: #14203a;
+}
+
+:global(html[data-theme="dark"]) .addExerciseButton:focus-visible,
+:global(html[data-theme="dark"]) .deleteExerciseButton:focus-visible {
+  outline-color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .errorMessage {
+  color: #f87171;
+}
+
+:global(html[data-theme="dark"]) .successMessage {
+  color: #4ade80;
+}

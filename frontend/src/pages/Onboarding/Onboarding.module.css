@@ -814,3 +814,157 @@
         flex-shrink: 0;
     }
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .page {
+    background: #0b1220;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .navbar {
+    background: #15327a;
+}
+
+:global(html[data-theme="dark"]) .userDropdown {
+    border-color: #243049;
+    background: #111a2c;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:global(html[data-theme="dark"]) .logoutItem {
+    color: #f87171;
+}
+
+:global(html[data-theme="dark"]) .logoutItem:hover {
+    background-color: #2a1518;
+}
+
+:global(html[data-theme="dark"]) .heading h1 {
+    color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .heading p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .card {
+    border-color: #243049;
+    background: #111a2c;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme="dark"]) .stepLabel {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .progressTrack {
+    background: #1e293b;
+}
+
+:global(html[data-theme="dark"]) .iconCircle {
+    background: #1a2744;
+    color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .fieldHeading h2 {
+    color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .fieldHeading p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .field input,
+:global(html[data-theme="dark"]) .field select {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .field input::placeholder {
+    color: #6b7a96;
+}
+
+:global(html[data-theme="dark"]) .field input:focus,
+:global(html[data-theme="dark"]) .field select:focus {
+    border-color: #5b8def;
+    box-shadow: 0 0 0 3px rgba(107, 155, 255, 0.25);
+}
+
+:global(html[data-theme="dark"]) .unit {
+    color: #8a99b3;
+}
+
+:global(html[data-theme="dark"]) .selectIcon {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .equipmentButton {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .equipmentButton:hover {
+    border-color: #5b8def;
+}
+
+:global(html[data-theme="dark"]) .equipmentButton:focus-visible {
+    border-color: #5b8def;
+    box-shadow: 0 0 0 3px rgba(107, 155, 255, 0.25);
+}
+
+:global(html[data-theme="dark"]) .modalOverlay {
+    background: rgb(0 0 0 / 60%);
+}
+
+:global(html[data-theme="dark"]) .equipmentModal {
+    background: #111a2c;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+}
+
+:global(html[data-theme="dark"]) .modalHeader h2 {
+    color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .modalHeader p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .modalClose {
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .modalClose:hover {
+    background: #26344d;
+}
+
+:global(html[data-theme="dark"]) .modalOption,
+:global(html[data-theme="dark"]) .checkboxOption {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .modalOption:has(input:checked),
+:global(html[data-theme="dark"]) .checkboxOption:has(input:checked) {
+    border-color: #5b8def;
+    background: #1a2f5c;
+    color: #cfe0ff;
+}
+
+:global(html[data-theme="dark"]) .backButton {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .backButton:hover {
+    background: #14203a;
+}
+
+:global(html[data-theme="dark"]) .error {
+    color: #f87171;
+}

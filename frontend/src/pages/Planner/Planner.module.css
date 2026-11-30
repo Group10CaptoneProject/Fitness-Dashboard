@@ -30,7 +30,6 @@
     margin: 0;
     font-size: 1rem;
 }
-
 .button-wrapper{
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -130,4 +129,41 @@
     .button-wrapper{
         grid-template-columns: repeat(3, 1fr);
     }
+}
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .description {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .button-wrapper button,
+:global(html[data-theme="dark"]) .search-form button,
+:global(html[data-theme="dark"]) .search-result button {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .button-wrapper button:hover,
+:global(html[data-theme="dark"]) .search-form button:hover:enabled,
+:global(html[data-theme="dark"]) .search-result button:hover:enabled {
+    border-color: #1d4fc5;
+    background: #1d4fc5;
+    color: white;
+}
+
+:global(html[data-theme="dark"]) .search-section {
+    border-color: #243049;
+    background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .search-bar input {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .search-icon {
+    color: #94a3b8;
 }

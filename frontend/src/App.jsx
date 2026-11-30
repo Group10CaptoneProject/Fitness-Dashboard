@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import Onboarding from "./pages/Onboarding/Onboarding";
@@ -16,6 +16,69 @@ import Profile from "./pages/Profile/Profile";
 import Analytics from "./pages/Analytics/Analytics";
 import History from "./pages/History/History";
 import Planner from "./pages/Planner/Planner";
+import { applyTheme, getGuestTheme, fetchAccountTheme} from "./utils/theme";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:8888"
+).replace(/\/+$/, "");
+
+
+function ThemeLoader() {
+  const location = useLocation();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTheme() {
+      const token = localStorage.getItem("access_token");
+
+      // Guest pages use the last saved local theme.
+      const guestPaths = [
+        "/",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/verify-reset-code",
+        "/reset-password",
+      ];
+
+      const isGuestPage = guestPaths.includes(location.pathname);
+
+      if (isGuestPage || !token) {
+        applyTheme(getGuestTheme());
+        return;
+      }
+
+      // Authenticated pages use the theme saved for this account.
+      try {
+        const accountTheme = await fetchAccountTheme(API_URL, {
+          Authorization: `Bearer ${token}`,
+        });
+
+        if (!cancelled) {
+          applyTheme(accountTheme);
+        }
+      } catch (error) {
+        console.error("Could not load account theme:", error);
+
+        if (!cancelled) {
+          // Keep the currently applied theme if the backend request fails.
+          // Do not force light mode.
+          applyTheme(getGuestTheme());
+        }
+      }
+    }
+
+    loadTheme();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [location.pathname]);
+
+  return null;
+}
+
 
 function App() {
   useEffect(() => {
@@ -30,6 +93,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ThemeLoader />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />

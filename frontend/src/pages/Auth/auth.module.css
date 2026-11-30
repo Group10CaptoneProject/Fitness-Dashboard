@@ -249,6 +249,54 @@
   font-weight: 600;
   line-height: 1;
 }
+
+/* Dark mode */
+
+/* Left Hero Background */
+:global(html[data-theme="dark"]) .hero-panel {
+  background:
+    linear-gradient(
+      rgba(13, 30, 55, 0.88),
+      rgba(13, 30, 55, 0.88)
+    ),
+    url("/images/login-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Guest dark mode */
+:global(html[data-theme="dark"]) .login-page,
+:global(html[data-theme="dark"]) .form-panel {
+  background: #0b1220;
+}
+
+:global(html[data-theme="dark"]) .card {
+  border: 1px solid #26354d;
+  background: #111a2c;
+  box-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme="dark"]) .card h2,
+:global(html[data-theme="dark"]) .card label {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .subtitle {
+  color: #a8b4c8;
+}
+
+:global(html[data-theme="dark"]) .card input {
+  border-color: #475569;
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .card input::placeholder {
+  color: #94a3b8;
+}
+
   /* For mobile responsiveness */
   /* hides left cover on mobile */
   @media (max-width: 768px) {

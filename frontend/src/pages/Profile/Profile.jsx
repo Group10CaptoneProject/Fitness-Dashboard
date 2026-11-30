@@ -8,13 +8,16 @@ import {
   Dumbbell,
   ChevronDown,
   Trash2,
+  Sun,
+  Moon,
 } from "lucide-react";
 import styles from "./Profile.module.css";
 import MainNav from "../../component/MainNavBar/MainNav";
+import { applyTheme, getStoredTheme, saveAccountTheme } from "../../utils/theme";
 
 // Backend endpoints (same host the Dashboard, Onboarding and Daily Entry pages use)
 const API_URL = (
-  process.env.REACT_APP_API_URL || "http://localhost:8888"
+  import.meta.env.VITE_API_URL || "http://localhost:8888"
 ).replace(/\/+$/, "");
 const ACCOUNT_API_URL = `${API_URL}/profile/account`;
 const PASSWORD_API_URL = `${API_URL}/profile/change-password`;
@@ -45,10 +48,11 @@ async function fetchWithTimeout(url, options) {
     }
 
     if (err instanceof TypeError) {
+      // A crashed request (500) comes back without CORS headers, so the browser reports it like a network failure
       throw new Error(
-        "Cannot connect to the backend. Check that the FastAPI server is running at " +
+        "The request failed. The backend at " +
           API_URL +
-          " and that the API URL is correct."
+          " may be down, or it hit an error. Check the backend terminal for details."
       );
     }
 
@@ -167,8 +171,6 @@ const equipmentOptions = [
   { value: "kettlebells", label: "Kettlebells" },
   { value: "resistance_bands", label: "Resistance Bands" },
   { value: "barbell", label: "Barbell" },
-  { value: "machines", label: "Machines" },
-  { value: "cable", label: "Cable" },
 ];
 
 const workoutDayOptions = [
@@ -301,6 +303,60 @@ function ChipGroup({ name, options, selected, onChange }) {
 function Profile() {
   const navigate = useNavigate();
 
+// The logged-in user's theme is loaded from the backend.
+const [theme, setTheme] = useState(() => {
+  const savedTheme = getStoredTheme();
+  applyTheme(savedTheme);
+  return savedTheme;
+});
+const [savingTheme, setSavingTheme] = useState(false);
+const [themeError, setThemeError] = useState("");
+
+async function toggleTheme() {
+  if (savingTheme) return;
+
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const previousTheme = theme;
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    setThemeError("Your session has expired. Please log in again.");
+    return;
+  }
+
+  // Change the theme immediately so the button responds to the click.
+  setTheme(nextTheme);
+  applyTheme(nextTheme);
+
+  setSavingTheme(true);
+  setThemeError("");
+
+  try {
+    // Save the new theme preference to the backend.
+    await saveAccountTheme(
+      API_URL,
+      {
+        Authorization: `Bearer ${token}`,
+      },
+      nextTheme
+    );
+    
+    setTheme(nextTheme);
+  } catch (error) {
+    console.error("Theme save error:", error);
+
+    // Restore the previous theme if saving fails.
+    setTheme(previousTheme);
+    applyTheme(previousTheme);
+
+    setThemeError(
+      error.message || "Could not save your theme preference."
+    );
+  } finally {
+    setSavingTheme(false);
+  }
+}
+
   const [username, setUsername] = useState(
     localStorage.getItem("username") ||
       localStorage.getItem("user_name") ||
@@ -381,17 +437,20 @@ function Profile() {
     async function loadProfilePage() {
       try {
         const headers = getAuthHeaders();
-
-        const [accountResponse, fitnessResponse, profileResponse] =
-          await Promise.all([
-            fetchWithTimeout(ACCOUNT_API_URL, { method: "GET", headers }),
-            fetchWithTimeout(FITNESS_API_URL, { method: "GET", headers }),
-            fetchWithTimeout(USER_PROFILE_API_URL, {
-              method: "GET",
-              headers,
-            }),
-          ]);
-
+    
+        const [
+          accountResponse,
+          fitnessResponse,
+          profileResponse,
+        ] = await Promise.all([
+          fetchWithTimeout(ACCOUNT_API_URL, { method: "GET", headers }),
+          fetchWithTimeout(FITNESS_API_URL, { method: "GET", headers }),
+          fetchWithTimeout(USER_PROFILE_API_URL, {
+            method: "GET",
+            headers,
+          }),
+        ]);
+    
         const accountData = await readResponse(
           accountResponse,
           "Could not load your account information."
@@ -404,11 +463,11 @@ function Profile() {
           profileResponse,
           "Could not load your workout preferences."
         );
-
+    
         if (cancelled) return;
-
+    
         const form = toProfileForm(fitnessData, profileData);
-
+    
         setAccount({
           username: accountData.username,
           email: accountData.email,
@@ -420,7 +479,7 @@ function Profile() {
         setPageError("");
       } catch (loadError) {
         console.error("Profile load error:", loadError);
-
+    
         if (!cancelled) {
           setPageError(
             loadError.message || "Could not load your profile."
@@ -432,9 +491,9 @@ function Profile() {
         }
       }
     }
-
+    
     loadProfilePage();
-
+    
     return () => {
       cancelled = true;
     };
@@ -859,15 +918,45 @@ function Profile() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-theme={theme}>
       <MainNav username={username} />
 
       <main className={styles.main}>
         <div className={styles.pageHeading}>
-          <span className={styles.eyebrow}>Your account</span>
-          <h1>Profile</h1>
-          <p>Manage your account details and your fitness information</p>
+          <div>
+            <span className={styles.eyebrow}>Your account</span>
+            <h1>Profile</h1>
+            <p>Manage your account details and your fitness information</p>
+          </div>
+
+          {/* Light / dark mode switch */}
+          <div className={styles.themeSwitchWrapper}>
+            {/* Shows the mode the page is in right now */}
+            <span className={styles.themeSwitchLabel}>
+              {theme === "dark" ? "Dark mode" : "Light mode"}
+            </span>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === "dark"}
+              aria-label="Dark mode"
+              className={styles.themeSwitch}
+              onClick={toggleTheme}
+              disabled={savingTheme}
+            >
+              <span className={styles.themeThumb}>
+                {theme === "dark" ? <Moon size={14} /> : <Sun size={14} />}
+              </span>
+            </button>
+          </div>
         </div>
+
+        {themeError && (
+          <p className={styles.pageError} role="alert">
+            {themeError}
+          </p>
+        )}
 
         {pageError && (
           <p className={styles.pageError} role="alert">

@@ -180,3 +180,27 @@
     height: 16px;
     accent-color: #2563eb;
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .description {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .training-banner {
+    border-color: #243049;
+    background: linear-gradient(120deg, #13203d 0%, #0f1a33 100%);
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .banner-content p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .score-selector {
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .score-selector legend {
+    color: #cbd5e1;
+}

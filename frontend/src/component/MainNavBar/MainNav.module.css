@@ -234,3 +234,49 @@
     display: block;
   }
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .navbar {
+  background: #15327a;
+}
+
+:global(html[data-theme="dark"]) .dropdown {
+  border-color: #243049;
+  background: #111a2c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:global(html[data-theme="dark"]) .dropdownItem {
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .dropdownItem:hover {
+  background: #1a2744;
+}
+
+:global(html[data-theme="dark"]) .logoutItem {
+  color: #f87171;
+}
+
+:global(html[data-theme="dark"]) .logoutItem:hover {
+  background: #2a1518;
+}
+
+:global(html[data-theme="dark"]) .mobileNavLinks {
+  border-color: #243049;
+  background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .mobileNavButton {
+  color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .activeMobileNavButton {
+  background: #1a2f5c;
+  color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .mobileNavButton:hover {
+  background: #1a2744;
+}

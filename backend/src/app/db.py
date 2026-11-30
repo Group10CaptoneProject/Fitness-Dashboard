@@ -161,6 +161,14 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    # The user's personal light/dark mode preference
+    theme: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default="light",
+        server_default="light",
+    )
+
     #map user's data to the user profile 
     profile: Mapped["UserProfile"] = relationship("UserProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     daily_entries: Mapped[list["DailyEntry"]] = relationship("DailyEntry", back_populates="user", cascade="all, delete-orphan")

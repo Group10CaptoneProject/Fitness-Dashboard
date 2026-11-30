@@ -2,6 +2,7 @@ import { Link ,useNavigate } from "react-router";
 import { useState } from "react";
 import styles from "./auth.module.css";
 import { Dumbbell } from "lucide-react";
+import GuestThemeSwitch from "../../component/GuestThemeSwitch/GuestThemeSwitch";
 
 
 function ResetPassword() {
@@ -53,6 +54,7 @@ function ResetPassword() {
   
   return (
     <div className={styles["login-page"]}>
+      <GuestThemeSwitch />
       <div className={styles["login-layout"]}>
         {/* Left section */}
         <section className={styles["hero-panel"]}>

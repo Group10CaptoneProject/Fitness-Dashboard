@@ -407,3 +407,139 @@ section p{
         border-radius: 20px; 
     }
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .welcome-message h2 {
+    color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .welcomeName {
+    color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .welcome-description,
+:global(html[data-theme="dark"]) section p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .card {
+    border-color: #243049;
+    background: #111a2c;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+:global(html[data-theme="dark"]) .score-card {
+    border-color: #243049;
+    border-right-color: #087cf0;
+    background: linear-gradient(120deg, #111a2c 60%, #15264a);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme="dark"]) .readiness-card {
+    border-color: #243049;
+    background: #111a2c;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+}
+
+:global(html[data-theme="dark"]) .trend-card {
+    border-color: #243049;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+:global(html[data-theme="dark"]) .summary-card,
+:global(html[data-theme="dark"]) .calendar-card {
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .trainingBanner {
+    border-color: #243049;
+    background: linear-gradient(120deg, #13203d 0%, #0f1a33 100%);
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .bannerContent p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .guideSection > p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .guideSteps {
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .guideStep {
+    border-color: #243049;
+    background: #0e1626;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .guideStep p {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .viewResearch a {
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .scoreOverview {
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .scoreOverviewCard {
+    border-color: #243049;
+    background: linear-gradient(120deg, #111a2c 65%, var(--score-tint));
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+}
+
+:global(html[data-theme="dark"]) .blue {
+    --score-tint: #14274a;
+}
+
+:global(html[data-theme="dark"]) .green {
+    --score-tint: #0f2d29;
+}
+
+:global(html[data-theme="dark"]) .purple {
+    --score-tint: #261a4a;
+}
+
+:global(html[data-theme="dark"]) .orange {
+    --score-tint: #33210f;
+}
+
+:global(html[data-theme="dark"]) .scoreOverviewCard h3 {
+    color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .scoreOverviewCard p {
+    color: color-mix(in srgb, var(--score-accent) 35%, #cbd5e1);
+}
+
+/* Charts and the score gauge (library classes) */
+:global(html[data-theme="dark"]) :global(.MuiChartsAxis-tickLabel),
+:global(html[data-theme="dark"]) :global(.MuiChartsAxis-label),
+:global(html[data-theme="dark"]) :global(.MuiChartsLegend-label),
+:global(html[data-theme="dark"]) :global(.MuiGauge-valueText) {
+    fill: #e5e9f2 !important;
+}
+
+:global(html[data-theme="dark"]) :global(.MuiChartsAxis-line),
+:global(html[data-theme="dark"]) :global(.MuiChartsAxis-tick) {
+    stroke: #475569 !important;
+}
+
+:global(html[data-theme="dark"]) :global(.MuiChartsGrid-line) {
+    stroke: #243049 !important;
+}
+
+:global(html[data-theme="dark"]) :global(.MuiGauge-referenceArc) {
+    fill: #2d3b57 !important;
+}
+
+:global(html[data-theme="dark"]) :global(.MuiChartsTooltip-paper) {
+    background-color: #111a2c !important;
+    color: #e5e9f2 !important;
+}

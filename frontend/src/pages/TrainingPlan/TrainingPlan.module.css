@@ -638,3 +638,112 @@
     opacity: 0.55;
     cursor: not-allowed;
 }
+
+
+/* Dark mode (follows the switch on the Profile page) */
+:global(html[data-theme="dark"]) .description {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .training-banner {
+    border-color: #243049;
+    background: linear-gradient(120deg, #13203d 0%, #0f1a33 100%);
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .banner-content p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .card {
+    border-color: #243049;
+    background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .card select {
+    background: #111a2c;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .equipment-button {
+    border-color: #2d3b57;
+    background: #111a2c;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .exercise-section {
+    border-color: #243049;
+    background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .table-scroll {
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .table th,
+:global(html[data-theme="dark"]) .table td {
+    border-bottom-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .image-placeholder {
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .menu-button:hover {
+    background: #1a2744;
+}
+
+:global(html[data-theme="dark"]) .action-menu {
+    border-color: #243049;
+    background: #111a2c;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+:global(html[data-theme="dark"]) .action-menu button {
+    background: #111a2c;
+    color: #e5e9f2;
+}
+
+:global(html[data-theme="dark"]) .action-menu button:hover {
+    background: #1a2744;
+}
+
+:global(html[data-theme="dark"]) .equipment-dialog {
+    background: #111a2c;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+:global(html[data-theme="dark"]) .equipment-dialog p {
+    color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .error-message {
+    border-color: #7f1d1d;
+    background: #2a1518;
+    color: #fca5a5;
+}
+
+:global(html[data-theme="dark"]) .refresh-button {
+    border-color: #2d3b57;
+    background: #0b1424;
+    color: #8bb2ff;
+}
+
+:global(html[data-theme="dark"]) .empty-state {
+    color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    :global(html[data-theme="dark"]) .table tbody tr {
+        border-color: #243049;
+    }
+
+    :global(html[data-theme="dark"]) .table td:first-child {
+        color: #94a3b8;
+    }
+
+    :global(html[data-theme="dark"]) .table td:nth-child(2) {
+        border-bottom-color: #243049;
+    }
+}

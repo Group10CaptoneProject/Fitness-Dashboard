@@ -218,6 +218,53 @@ Right White Section
     line-height: 1;
 }
 
+/* Dark Mode */
+
+/* Left Hero Background */
+:global(html[data-theme="dark"]) .hero-panel {
+    background:
+      linear-gradient(
+        rgba(13, 30, 55, 0.88),
+        rgba(13, 30, 55, 0.88)
+      ),
+      url("/images/login-background.jpg");
+  
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+  }
+
+/* Guest dark mode */
+:global(html[data-theme="dark"]) .register-page,
+:global(html[data-theme="dark"]) .form-panel {
+  background: #0b1220;
+}
+
+:global(html[data-theme="dark"]) .register-card {
+  border: 1px solid #26354d;
+  background: #111a2c;
+  box-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme="dark"]) .register-card h2,
+:global(html[data-theme="dark"]) .form-group label {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .subtitle,
+:global(html[data-theme="dark"]) .login-text {
+  color: #a8b4c8;
+}
+
+:global(html[data-theme="dark"]) .form-group input {
+  border-color: #475569;
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .form-group input::placeholder {
+  color: #94a3b8;
+}
 @media (max-width: 768px) {
     .register-layout {
       grid-template-columns: 1fr;
