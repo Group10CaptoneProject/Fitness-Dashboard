@@ -1,20 +1,18 @@
+// Light / dark mode shared by every page
 
-// Light / dark mode shared by every page.
-//
-// The current theme is stored locally so it remains active after logout.
-// When a user logs in, their account theme is loaded from the backend
-// and replaces the locally stored theme.
-//
+// The current theme is stored locally so it remains active after logout
+// When a user logs in, their account theme is loaded from the backend and replaces the locally stored theme
+
 // This means:
-// - Account A logs in with dark mode -> all pages become dark.
-// - Account A logs out -> all guest pages remain dark.
-// - Account B logs in with light mode -> all pages become light.
-// - Account B logs out -> all guest pages remain light.
+// - Account A logs in with dark mode -> all pages become dark
+// - Account A logs out -> all guest pages remain dark
+// - Account B logs in with light mode -> all pages become light
+// - Account B logs out -> all guest pages remain light
 
 const THEME_KEY = "theme";
 
-const DARK_PAGE_COLOR = "#0b1220";
-const DARK_TEXT_COLOR = "#e5e9f2";
+const DARK_PAGE_COLOR = "#111827";
+const DARK_TEXT_COLOR = "#f9fafb";
 
 // Get the currently saved theme
 export function getStoredTheme() {
@@ -37,11 +35,11 @@ export function saveTheme(theme) {
   try {
     localStorage.setItem(THEME_KEY, selectedTheme);
   } catch {
-    // The theme still applies until the page is closed.
+    // The theme still applies until the page is closed
   }
 }
 
-// Keep this alias for existing guest-page imports.
+// Keep this alias for existing guest-page imports
 export const saveGuestTheme = saveTheme;
 
 // Apply theme globally
@@ -79,14 +77,14 @@ export async function getAccountTheme(apiUrl, headers) {
 
   const accountTheme = data.theme === "dark" ? "dark" : "light";
 
-  // Save the account's theme as the current theme.
+  // Save the account's theme as the current theme
   saveTheme(accountTheme);
   applyTheme(accountTheme);
 
   return accountTheme;
 }
 
-// Keep this name for existing App.jsx and Profile.jsx imports.
+// Keep this name for existing App.jsx and Profile.jsx imports
 export const fetchAccountTheme = getAccountTheme;
 
 // Save the logged-in user's theme to the backend
@@ -110,7 +108,7 @@ export async function saveAccountTheme(apiUrl, headers, theme) {
 
   const data = await response.json();
 
-  // Keep the local theme synchronized with the account theme.
+  // Keep the local theme synchronized with the account theme
   saveTheme(selectedTheme);
   applyTheme(selectedTheme);
 
