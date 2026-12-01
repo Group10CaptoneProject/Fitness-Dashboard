@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { PieChart } from "@mui/x-charts/PieChart";
 import styles from "../Analytics.module.css";
 
@@ -11,6 +12,7 @@ const categories = [
 const durationFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 export default function MuscleBreakdown() {
+    const isMobile = useMediaQuery("(max-width: 600px)");
     const [entries, setEntries] = useState(null);
     const [error, setError] = useState("");
 
@@ -72,14 +74,16 @@ export default function MuscleBreakdown() {
                 <div className={styles.workoutOverview}>
                     {total > 0 && (
                         <div className={styles.breakdownContent}>
-                            <PieChart
-                                height={240}
-                                hideLegend
-                                series={[{
-                                    data: data.filter(({ value }) => value > 0),
-                                    valueFormatter: ({ value }) => percentage(value),
-                                }]}
-                            />
+                            {!isMobile && (
+                                <PieChart
+                                    height={240}
+                                    hideLegend
+                                    series={[{
+                                        data: data.filter(({ value }) => value > 0),
+                                        valueFormatter: ({ value }) => percentage(value),
+                                    }]}
+                                />
+                            )}
                             <ul className={styles.breakdownLegend}>
                                 {data.map(({ id, label, color, value }) => (
                                     <li key={id}>
