@@ -33,14 +33,14 @@ def normalized_values(value):
 
 def normalize_equipment(equipment):
     equipment_aliases = {
-        "cable": "cable",
         "cables": "cable",
-        "dumbbell": "dumbbell",
-        "dumbbells": "dumbbell",
-        "barbell": "barbell",
+        "dumbbell": "dumbbells",
         "barbells": "barbell",
-        "resistance band": "resistance band",
-        "resistance bands": "resistance band",
+        "kettlebell": "kettlebells",
+        "band": "resistance_bands",
+        "bands": "resistance_bands",
+        "resistance band": "resistance_bands",
+        "resistance bands": "resistance_bands",
     }
 
     return [

@@ -2,13 +2,15 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
+from uuid import uuid4
 
 import pandas as pd
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import RandomForestClassifier as recommendations
-from app.db import get_db
+from app.db import UserProfile, get_db
+from app.routes import profile
 from app.security import get_current_user
 
 
@@ -16,7 +18,9 @@ class TrainingFilterTests(unittest.TestCase):
     def setUp(self):
         app = FastAPI()
         app.include_router(recommendations.router)
-        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(user_id="test")
+        app.include_router(profile.router)
+        self.user_id = uuid4()
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(user_id=self.user_id)
 
         self.saved_exercises = []
         self.database = AsyncMock()
@@ -79,6 +83,31 @@ class TrainingFilterTests(unittest.TestCase):
         self.assertEqual(self.request(equipment="").json()["recommendations"], [])
         self.assertEqual(self.request(goal="invalid").status_code, 422)
         self.assertEqual(self.request(focus="invalid").status_code, 422)
+
+    def test_equipment_from_recommendations_can_be_saved_to_profile(self):
+        saved_profile = UserProfile(
+            user_id=self.user_id,
+            primary_goal="hypertrophy",
+            experience_level="beginner",
+            equipment_available=["dumbbell", "Resistance Bands", "cables"],
+            preferred_workout_days=["monday"],
+            session_duration=60,
+        )
+        with patch.object(recommendations, "get_user_profile", AsyncMock(return_value=saved_profile)):
+            response = self.request()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([item["id"] for item in response.json()["recommendations"]], ["curl"])
+        equipment = response.json()["equipment_available"]
+        self.assertEqual(equipment, ["dumbbells", "resistance_bands", "cable"])
+
+        self.database.execute.side_effect = None
+        self.database.execute.return_value = Mock(scalar_one_or_none=Mock(return_value=saved_profile))
+        selected_equipment = equipment + ["barbell"]
+        response = self.client.patch("/profile/user-profile", json={"equipment_available": selected_equipment})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["equipment_available"], selected_equipment)
+        self.assertEqual(saved_profile.equipment_available, selected_equipment)
+        self.database.commit.assert_awaited_once()
 
     def test_saved_day_replaces_recommendations_with_training_details(self):
         self.saved_exercises = [("squat", "Squat")]

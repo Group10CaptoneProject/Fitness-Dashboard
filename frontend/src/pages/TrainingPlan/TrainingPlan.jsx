@@ -61,10 +61,6 @@ function TrainingPlan(){
                 const params = new URLSearchParams();
                 if (goal) params.set("goal", goal);
                 if (focus) params.set("focus", focus);
-                // Send an explicit empty value when all equipment is deselected.
-                if (equipment !== null) {
-                    (equipment.length ? equipment : [""]).forEach(item => params.append("equipment", item));
-                }
                 const today = new Date();
                 const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
                 params.set("target_date", localDate);
@@ -102,7 +98,7 @@ function TrainingPlan(){
         }
         fetchRecommendations();
         return () => controller.abort();
-    }, [goal, focus, equipment, reload]);
+    }, [goal, focus, reload]);
 
     useEffect(() => {
         const controller = new AbortController();
