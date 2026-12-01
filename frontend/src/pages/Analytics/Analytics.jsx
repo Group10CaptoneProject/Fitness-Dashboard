@@ -127,6 +127,8 @@ function Analytics() {
                     <h2>Training Trends</h2>
                     <div className={styles["selector-wrapper"]}>
                         <select
+                            className={styles.dateRange}
+                            aria-label="Training trends date range"
                             value = {selectedDate}
                             onChange = {handleDateSelect}
                         >   

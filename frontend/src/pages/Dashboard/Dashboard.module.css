@@ -521,8 +521,7 @@ section p{
 /* Charts and the score gauge (library classes) */
 :global(html[data-theme="dark"]) :global(.MuiChartsAxis-tickLabel),
 :global(html[data-theme="dark"]) :global(.MuiChartsAxis-label),
-:global(html[data-theme="dark"]) :global(.MuiChartsLegend-label),
-:global(html[data-theme="dark"]) :global(.MuiGauge-valueText) {
+:global(html[data-theme="dark"]) :global(.MuiGauge-valueText) text {
     fill: #e5e9f2 !important;
 }
 
@@ -541,5 +540,11 @@ section p{
 
 :global(html[data-theme="dark"]) :global(.MuiChartsTooltip-paper) {
     background-color: #111a2c !important;
+    color: #e5e9f2 !important;
+}
+:global(html[data-theme="dark"]) :global(.MuiChartsLegend-root),
+:global(html[data-theme="dark"]) :global(.MuiChartsTooltip-labelCell),
+:global(html[data-theme="dark"]) :global(.MuiChartsTooltip-valueCell),
+:global(html[data-theme="dark"]) :global(.MuiChartsTooltip-axisValueCell) {
     color: #e5e9f2 !important;
 }

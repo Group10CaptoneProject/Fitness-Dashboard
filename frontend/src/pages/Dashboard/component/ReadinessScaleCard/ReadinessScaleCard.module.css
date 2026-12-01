@@ -69,3 +69,6 @@
 .labels span:last-child {
     color: #666;
 }
+:global(html[data-theme="dark"]) .labels span:last-child {
+    color: #a9b8ce;
+}

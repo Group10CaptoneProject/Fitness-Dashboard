@@ -35,3 +35,14 @@
         grid-column: 1 / -1;
     }
 }
+:global(html[data-theme="dark"]) .list-item-container {
+    border-color: #33415b;
+}
+
+:global(html[data-theme="dark"]) .list-item-container :global(.MuiLinearProgress-root) {
+    background-color: #29364e;
+}
+
+:global(html[data-theme="dark"]) .list-item-container :global(.MuiLinearProgress-bar) {
+    background-color: #79aaff;
+}

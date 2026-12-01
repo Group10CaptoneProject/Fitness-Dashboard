@@ -44,6 +44,7 @@
   fill: #edf2ff;
 }
 
+:global(.react-calendar-heatmap .color-filled),
 :global(.react-calendar-heatmap .color-github-1),
 :global(.react-calendar-heatmap .color-gitlab-1) {
   fill: #1d4fc5;
@@ -65,4 +66,24 @@
   :global(.react-calendar-heatmap) rect {
     transition: none;
   }
+}
+
+:global(html[data-theme="dark"]) .calendarScroll {
+  scrollbar-color: #6389c7 #1e293b;
+}
+
+:global(html[data-theme="dark"]) .calendarScroll :global(.react-calendar-heatmap) text {
+  fill: #a9b8ce;
+}
+
+:global(html[data-theme="dark"]) .calendarScroll :global(.color-empty) {
+  fill: #29364e;
+}
+
+:global(html[data-theme="dark"]) .calendarScroll :global(.color-filled) {
+  fill: #79aaff;
+}
+
+:global(html[data-theme="dark"]) .calendarScroll :global(.react-calendar-heatmap) rect:hover {
+  stroke: #c5ddff;
 }
