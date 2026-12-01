@@ -4,6 +4,7 @@ import { CalendarDays, Circle } from "lucide-react";
 import analyticImg from "../../assets/analytics.webp";
 import { useState, useEffect } from "react";
 import IndividualChart from "./component/individualChart/individualChart";
+import MuscleBreakdown from "./component/MuscleBreakdown";
 
 
 function Analytics() {
@@ -153,6 +154,7 @@ function Analytics() {
                     </fieldset>
                     <IndividualChart scores={scores} selectedScores={selectedScores}/>
                 </section>
+                <MuscleBreakdown />
             </main>
         </>
     );

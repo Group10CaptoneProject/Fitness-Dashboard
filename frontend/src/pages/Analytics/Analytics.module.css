@@ -218,3 +218,56 @@
     background: #1e293b;
     color: #e5e9f2;
 }
+
+.muscleBreakdown {
+    margin-block: 32px;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid #d8e5fa;
+    border-radius: 16px;
+}
+
+.muscleBreakdown h2 {
+    margin-top: 0;
+}
+
+.breakdownContent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    max-width: 620px;
+}
+
+.breakdownContent > * {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.breakdownLegend {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.breakdownLegend li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.breakdownLegend strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.breakdownSwatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+:global(html[data-theme="dark"]) .muscleBreakdown {
+    border-color: #243049;
+    background: #111a2c;
+}
