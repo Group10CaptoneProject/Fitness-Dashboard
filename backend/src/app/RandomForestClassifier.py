@@ -19,7 +19,7 @@ from .db import PlannedExercise
 from .analytics import get_entries_by_id, get_daily_score, get_target_plan, get_user_profile, get_rejected_exercises
 from .security import get_current_user
 from .routes.profile import get_fitness_profile
-from .schema import RejectedExerciseCreate, TargetPlanCreate, TargetPlanResponse
+from .schema import RejectedExerciseCreate 
 from .config.config import settings 
 
 router = APIRouter(prefix="/analytics", tags=["Analytics & Recommendations"])
@@ -53,46 +53,28 @@ EXERCISES_CACHE = Path(__file__).resolve().parents[2] / "exercises_cache.json"
 
 #save api data locally
 async def fetch_and_cache_exercises():
-    url = "https://edb-with-videos-and-images-by-ascendapi.p.rapidapi.com/api/v1/exercises"
+    if EXERCISES_CACHE.exists():
+        return
+
+    url = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json/"
     headers = {
-        "X-RapidAPI-Key": settings.EXERCISE_API_KEY,
+        "X-RapidAPI-Key": settings.EXERCISEDB_API_KEY,
         "X-RapidAPI-Host": "edb-with-videos-and-images-by-ascendapi.p.rapidapi.com"
     }
 
-    all_exercises = []
-    cursor = None 
-    has_next_page = True 
-
     async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
         try:
-            while has_next_page:
-                params = {"after": cursor} if cursor else {}
-
-                response = await client.get(url, headers=headers, params= params)
-                response.raise_for_status()
-
-                response_data = response.json()
-                exercise_data = response_data.get("data", [])
-                metadata = response_data.get("meta", [])
-
-                if not isinstance(exercise_data, list) or not exercise_data:
-                    raise ValueError("Exercise service returned no exercise data")
-
-                all_exercises.extend(exercise_data)
-
-                #check if theres a new page in api
-                has_next_page = metadata.get("hasNextPage", False)
-                cursor = metadata.get("nextCursor")
-
-                if has_next_page and not cursor:
-                    raise ValueError("Next page indicated but no cursor was provided")
-
+            response = await client.get(url, headers=headers)
+            response.raise_for_status()
+            exercise_data = response.json()
+            if not isinstance(exercise_data, list) or not exercise_data:
+                raise ValueError("Exercise service returned no exercise data")
         except (httpx.HTTPError, ValueError) as exc:
             raise HTTPException(status_code=502, detail="Exercise service is unavailable. Please try again later.") from exc
 
     with EXERCISES_CACHE.open("w", encoding="utf-8") as f:
-        json.dump(all_exercises, f, indent = 2)
-    print(f"Successfully cached {len(all_exercises)} exercises locally!")
+        json.dump(exercise_data, f)
+    print("Successfully cached exercises locally!")
 
 #get exercise info from exercise API
 def get_exercise_stats() -> pd.DataFrame:
@@ -112,7 +94,7 @@ def get_exercise_stats() -> pd.DataFrame:
     #loop through JSON file 
     exercise_stats = []
     equipment_names = {
-        "body only": "bodyweight", "body weight": "bodyweight", "dumbbell": "dumbbell", "dumbells": "dumbbell",
+        "body only": "bodyweight", "body weight": "bodyweight", "dumbbell": "dumbbells",
         "kettlebells": "kettlebells", "bands": "resistance_bands",
         "machine": "machines", "exercise ball": "exercise_ball",
     }
@@ -129,132 +111,114 @@ def get_exercise_stats() -> pd.DataFrame:
             "required_equipment": tuple(equipment_names.get(eq, eq) for eq in normalized_values(item.get("equipments", equipment))),
             "muscle_group": normalized_values(item.get("bodyParts", list(dict.fromkeys(body_parts.get(m, m) for m in muscles)))),
             "targeted_muscles": normalized_values(item.get("targetMuscles", muscles)),
-            "gif_url": item.get("imageUrl")
+            "gif_url": item.get("gifUrl")
         })
 
     #convert key properties to df
-    return pd.DataFrame(exercise_stats, columns=["exercise_id", "exercise_name", "required_equipment", "muscle_group", "targeted_muscles", "gif_url"]) 
+    return pd.DataFrame(exercise_stats, columns=["exercise_id", "exercise_name", "required_equipment", "muscle_group", "targeted_muscles", "gif_url"])
 
 #for exercise w/ weights
 @router.post("/weight-adjustment")
-async def calculate_weight_adjustment(exercise_name: str, current_user: User = Depends(get_current_user), db:AsyncSession = Depends(get_db)):
+async def calculate_weight_adjustment(current_user: User = Depends(get_current_user), db:AsyncSession = Depends(get_db)):
     #get the daily entry for user
     current_user_id = current_user.user_id
     user_entries = await get_entries_by_id(current_user_id)
 
-    exercise_entries = user_entries[
-        user_entries["exercise_name"].str.lower() == exercise_name.lower()
-    ]
+    #user data metrics 
+    if user_entries.empty:
+        return None # Or handle the case where there is no history yet
 
-    if exercise_entries.empty:
-        return None  # No history for this exercise yet
-
-    latest_entry = exercise_entries.sort_values("entry_date").iloc[-1]
-
-    # Extract metrics from this specific exercise's latest entry
-    current_weight = latest_entry["weight"]
-    current_reps = latest_entry["reps"]
-    current_sets = latest_entry["sets"]
-    current_stress = latest_entry["stress"]
-    current_difficulty = latest_entry["difficulty"]
+    #grab the most recent row using .iloc[-1]
+    latest_entry = user_entries.iloc[-1]
+    
+    #extract the values from that latest row
+    current_weight = latest_entry['weight']
+    current_reps = latest_entry['reps']
+    current_sets = latest_entry['sets']
+    current_stress = latest_entry['stress']
+    current_difficulty = latest_entry['difficulty']
 
     #get target plan for user 
-    # Get the exercise ID from the exercise catalog
-    exercise_data = get_exercise_stats()
-
-    matches = exercise_data[
-        exercise_data["exercise_name"].str.strip().str.lower()
-        == exercise_name.strip().lower()
-    ]
-
-    if matches.empty:
-        raise HTTPException(status_code=404, detail="Exercise not found")
-
-    exercise_id = matches.iloc[0]["exercise_id"]
-
-    # Get the target plan for this user and exercise
-    stmt = select(TargetPlan).where(
-        TargetPlan.user_id == current_user_id,
-        TargetPlan.exercise_id == exercise_id
-    )
-
-    result = await db.execute(stmt)
-    current_plan = result.scalar_one_or_none()
-
-    goal_reps = current_plan.reps_goal if current_plan else 0
-    goal_sets = current_plan.sets_goal if current_plan else 0
-
+    current_plan = await get_target_plan(current_user_id)
+    goal_weight = current_plan['weights_goal'].iloc[-1] if not current_plan.empty else 0
+    goal_reps = current_plan['reps_goal'].iloc[-1] if not current_plan.empty else 0
+    goal_sets = current_plan['sets_goal'].iloc[-1] if not current_plan.empty else 0
 
     #get user profile info (experience, primary goal, equipment avaliable)
     user_profile_data = await get_user_profile(current_user_id)
     if user_profile_data:
         experience_level = str(user_profile_data.experience_level).lower()
-        primary_goal = str(user_profile_data.primary_goal).lower()
+        goal = str(user_profile_data.primary_goal).lower()
         equipment_available = user_profile_data.equipment_available
         primary_goal = user_profile_data.primary_goal
 
     else:
-        experience_level = "beginner"
-        primary_goal = "healthy_lifestyle"
+        experience_level = "beginnger"
+        goal = "healthy_lifestyle"
         equipment_available = ["bodyweight", "dumbbells", "kettlebells", "Resistance Bands", "Barbell"]
 
     #tree logic here: stress -> experience -> reps -> difficulty 
     recommended_weight = current_weight
-    if primary_goal in ["endurance", "healthy_lifestyle"]:
-        min_reps = 8
-        max_reps = 11
-        min_sets = 3
-        max_sets = 4 
-    elif primary_goal == "hypertrophy":
-        min_reps = 6
-        max_reps = 8
-        min_sets = 3
-        max_sets = 4
-
-    effective_goal_reps = max(min_reps, min(goal_reps, max_reps))
-    effective_goal_sets = max(min_sets, min(goal_sets, max_sets))
-    
     if equipment_available:
-        #stress
-        if current_stress > 7:
-            if experience_level == "beginner":
-                recommended_weight = current_weight * 0.9
-            elif experience_level == "intermediate" or experience_level == "advanced":
-                recommended_weight = current_weight * 0.95
-            else:
-                print("Enter 'beginner', 'intermediate' or 'advanced'")
-
-        #less reps 
-        elif current_reps < effective_goal_reps:
-            if experience_level == "beginner":
-                recommended_weight = current_weight - 10
-            elif experience_level == "intermediate" or experience_level == "advanced":
-                recommended_weight = current_weight - 5
-            else:
-                print("Enter 'beginner', 'intermediate' or 'advanced'")
-
-        #sets 
-        elif current_sets < effective_goal_sets:
-            recommended_weight = current_weight 
-
-        #more reps
-        elif current_reps >= effective_goal_reps and current_sets >= effective_goal_sets:
-            if current_difficulty > 8:
+        #3-4 sets. 8-12 reps. 2 min rest time for hypertropy
+        if primary_goal == "endurance" or primary_goal == "healthy_lifestyle":    
+            if current_stress > 7:
                 if experience_level == "beginner":
-                    recommended_weight = current_weight - 5
+                    recommended_weight = current_weight * 0.9
                 elif experience_level == "intermediate" or experience_level == "advanced":
-                    recommended_weight = current_weight - 2
+                    recommended_weight = current_weight * 0.95
                 else:
                     print("Enter 'beginner', 'intermediate' or 'advanced'")
+            
+            if current_reps < 8:
+                recommended_weight = current_weight - 5
+            elif 8 <= current_reps < 11:
+                if current_difficulty < 7:
+                    if experience_level == "beginner":
+                        recommended_weight = current_weight + 2
+                    else:
+                        recommended_weight = current_weight + 5
+                elif 7 <= current_difficulty < 9:
+                    recommended_weight = current_weight 
             else:
-               if experience_level == "beginner":
-                    recommended_weight = current_weight + 2
-               elif experience_level == "intermediate" or experience_level == "advanced":
-                    recommended_weight = current_weight + 5
-               else:
-                    print("Enter 'beginner', 'intermediate' or 'advanced'") 
+                    if experience_level == "beginner":
+                        recommended_weight = current_weight -10
+                    elif experience_level == "intermediate":
+                        recommended_weight = current_weight -5
+                    else:
+                        recommended_weight = current_weight - 2  
 
-    return recommended_weight
+        #strength: 6-8 reps. 2-3 reps. 3-5 min rest. 
+        if primary_goal == "hypertrophy":
+            if current_stress > 7:
+                if experience_level == "beginner":
+                    recommended_weight = current_weight * 0.9
+                elif experience_level == "intermediate" or experience_level == "advanced":
+                    recommended_weight = current_weight * 0.95
+                else:
+                    print("Enter 'beginner', 'intermediate' or 'advanced'")
+                        
+            if current_reps < 6:
+                recommended_weight = current_weight - 5
+            elif 6 <= current_reps < 8:
+                if current_difficulty < 7:
+                    if experience_level == "beginner":
+                        recommended_weight = current_weight + 2
+                    else:
+                        recommended_weight = current_weight + 5
+                else:
+                    recommended_weight = current_weight 
+            else:
+                if experience_level == "beginner":
+                    recommended_weight = current_weight -10
+                elif experience_level == "intermediate":
+                    recommended_weight = current_weight -5
+                else:
+                    recommended_weight = current_weight - 2
+
+        return recommended_weight
+    else:
+        return recommended_weight
 
 #next exercise 
 FOCUS_MUSCLES = {
@@ -268,7 +232,7 @@ def goal_priority(row, goal):
     """Rank catalog movements using explicit goal heuristics; preserve ties."""
     equipment = set(row["required_equipment"])
     name = row["exercise_name"].lower()
-    loaded = bool(equipment & {"dumbbell", "barbell", "kettlebells", "machines", "cable", "resistance_bands"})
+    loaded = bool(equipment & {"dumbbells", "barbell", "kettlebells", "machines", "cable", "resistance_bands"})
     conditioning = any(word in name for word in ("run", "jog", "jump", "burpee", "cycling", "rowing"))
     compound = any(word in name for word in ("squat", "deadlift", "press", "pull-up", "push-up", "lunge", "row"))
     if goal == "hypertrophy":
@@ -279,7 +243,7 @@ def goal_priority(row, goal):
 
 
 @router.get("/exercise-recommendation")
-async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(default = None), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db), target_date: Optional[date] = None,
+async def exercise_recommendation(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db), target_date: Optional[date] = None,
                                   goal: Optional[GoalEnum] = None, focus: Optional[MuscleCategoryEnum] = None,
                                   equipment: Optional[list[str]] = Query(default=None)):
     if target_date is None:
@@ -291,28 +255,10 @@ async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(def
     await fetch_and_cache_exercises()
     exercise_data = get_exercise_stats()
 
-    #rejected exercises
-    rejected_exercises = await get_rejected_exercises(current_user_id, target_date)
-    rejected_exercise_ids = set(rejected_exercises["exercise_id"])
-    print(rejected_exercise_ids)
-    print(exercise_data["exercise_id"].head())
-    print(exercise_data["exercise_id"].dtype)
-
-    print("Total exercises:", len(exercise_data))
-
-    today_muscle_groups = []
-
     #get user equipment
     user_profile = await get_user_profile(current_user_id)
     selected_equipment = equipment if equipment is not None else (user_profile.equipment_available if user_profile else [])
-    if not selected_equipment:
-        return {"day": target_date.strftime('%A').lower(), 
-            "muscle_groups": today_muscle_groups,
-            "recommendations": [], 
-            "equipment_available": []
-        }    
-    
-    user_equipment = normalize_equipment(selected_equipment)    
+    user_equipment = normalize_equipment(selected_equipment or [])
     selected_goal = goal.value if goal else getattr(user_profile, "primary_goal", "healthy_lifestyle")
     selected_goal = getattr(selected_goal, "value", selected_goal)
     sets, reps, rest_seconds = {
@@ -365,7 +311,7 @@ async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(def
 
     available_exercises = exercise_data[
         exercise_data["normalized_equipment"].apply(
-            lambda required: all(eq == "bodyweight" or eq in user_equipment for eq in required)
+            lambda required: all(eq in user_equipment for eq in required)
         ) & ~exercise_data["exercise_id"].isin(rejected_exercise_ids)
     ]
     print("Profile equipment:", selected_equipment)
@@ -373,19 +319,15 @@ async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(def
 
     print("Catalog equipment:")
     print(exercise_data["required_equipment"].head(10).tolist())
-    print("After equipment/rejected filter:", len(available_exercises))
 
     #user can choose what they want to work out each day. 
     fitness_profile = await get_fitness_profile(current_user, db)
 
-    if muscle_groups is not None:
-        today_muscle_groups = normalized_values(muscle_groups)
-    elif fitness_profile and fitness_profile.weekly_split:
+    today_muscle_groups = []
+    if fitness_profile and fitness_profile.weekly_split:
         #get the muscle groups for user
         weekly_split = {day.lower(): groups for day, groups in fitness_profile.weekly_split.items()}
         today_muscle_groups = normalized_values(weekly_split.get(target_day_name, []))
-    else:
-        today_muscle_groups = []
 
     #only recommend exercises that fit w/ today's muscle groups
     if focus:
@@ -430,9 +372,6 @@ async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(def
 
     ranked_exercises = sorted((row for _, row in available_exercises.iterrows()),
                               key=lambda row: goal_priority(row, selected_goal), reverse=True)
-    print("Exercises available for ranking:", len(ranked_exercises))
-    print("Muscles already worked out:", targeted_muscles_worked_out)
-    
     for row in ranked_exercises:
         muscle_group = row['muscle_group']
         target_muscles = row['targeted_muscles']
@@ -442,35 +381,17 @@ async def exercise_recommendation(muscle_groups: Optional[list[str]] = Query(def
         if muscle_group not in muscle_group_counts:
             muscle_group_counts[muscle_group] = 0
         
-        if not targeted_muscles_worked_out.isdisjoint(target_muscles):
-            print(f"SKIPPED {exercise_name}: target muscle already selected")
-            continue 
-
-        if muscle_group_counts[muscle_group] >= max_per_muscle_group:
-            print(f"SKIPPED {exercise_name}: muscle group limit reached")
-            continue
-
-        targeted_muscles_worked_out.update(target_muscles)
-        muscle_group_counts[muscle_group] += 1
-        recommended_exercises.append(training_exercise(exercise_id, exercise_name, row))
-
-        print(f"RECOMMENDED: {exercise_name}")
-
-        if len(recommended_exercises) >= total_target_exercises:
-            break
-        
         #hard cap at 2 exercises per muscle
-        #if targeted_muscles_worked_out.isdisjoint(target_muscles) and muscle_group_counts[muscle_group] < max_per_muscle_group:
-        #    targeted_muscles_worked_out.update(target_muscles)
-        #    muscle_group_counts[muscle_group] += 1 
-        #    recommended_exercises.append(training_exercise(exercise_id, exercise_name, row))
+        if targeted_muscles_worked_out.isdisjoint(target_muscles) and muscle_group_counts[muscle_group] < max_per_muscle_group:
+            targeted_muscles_worked_out.update(target_muscles)
+            muscle_group_counts[muscle_group] += 1 
+            recommended_exercises.append(training_exercise(exercise_id, exercise_name, row))
 
-        #    if len(recommended_exercises) >= total_target_exercises:
-        #        break 
+            if len(recommended_exercises) >= total_target_exercises:
+                break 
 
     return {
         "day": target_day_name,
-        "muscle_groups": today_muscle_groups,
         "equipment_available": user_equipment,
         "recommendations": recommended_exercises
     }
@@ -517,11 +438,8 @@ async def test_exercise_recommendation():
 
         print("Profile equipment:", user_profile.equipment_available)
 
-        today_muscle_groups = []
-
         # Run the actual recommendation function
         recommendations = await exercise_recommendation(
-            muscle_groups = today_muscle_groups,
             current_user=current_user,
             db=db,
             equipment = None
