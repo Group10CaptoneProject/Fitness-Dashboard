@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { ReactTyped } from "react-typed";
-import { Dumbbell } from "lucide-react";
+import { Dumbbell, House } from "lucide-react";
 import styles from "./Login.module.css";
 import { useSearchParams } from "react-router";
 import GuestThemeSwitch from "../../component/GuestThemeSwitch/GuestThemeSwitch";
@@ -150,6 +150,9 @@ function Login() {
 
   return (
     <div className={styles["login-page"]}>
+      <Link className={styles["mobile-home"]} to="/" aria-label="Back to home">
+        <House size={22} aria-hidden="true" />
+      </Link>
       <GuestThemeSwitch />
 
       <div className={styles["login-layout"]}>

@@ -283,6 +283,10 @@ Right White Section
   z-index: 2;
 }
 
+.mobile-home {
+  display: none;
+}
+
 .home-logo a {
   display: flex;
   align-items: center;
@@ -337,6 +341,10 @@ Right White Section
   color: #f8fafc;
 }
 
+:global(html[data-theme="dark"]) .mobile-home {
+  color: #f8fafc;
+}
+
 /* Right Login Section */
 :global(html[data-theme="dark"]) .login-page,
 :global(html[data-theme="dark"]) .form-panel {
@@ -388,6 +396,18 @@ Right White Section
 /* For mobile responsiveness */
 /* hides left cover on mobile */
 @media (max-width: 768px) {
+  .mobile-home {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    color: #216cda;
+  }
+
   .login-layout {
     grid-template-columns: 1fr;
   }
