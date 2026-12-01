@@ -9,6 +9,7 @@ const categories = [
     { id: "core", label: "Core", color: "#9333ea" },
     { id: "cardio", label: "Cardio", color: "#d97706" },
 ];
+const durationFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 export default function MuscleBreakdown() {
     const [entries, setEntries] = useState(null);
@@ -39,7 +40,12 @@ export default function MuscleBreakdown() {
     }, []);
 
     const counts = { upper_body: 0, lower_body: 0, core: 0, cardio: 0 };
-    for (const { muscle_category, muscle_group } of entries ?? []) {
+    const durationByDay = new Map();
+    for (const { entry_date, duration, muscle_category, muscle_group } of entries ?? []) {
+        if (entry_date && Number.isFinite(duration) && duration >= 0) {
+            durationByDay.set(entry_date, (durationByDay.get(entry_date) ?? 0) + duration);
+        }
+
         if (muscle_category === "upper_body" || muscle_category === "lower_body") {
             counts[muscle_category] += 1;
         } else if (muscle_category === "cardio_core") {
@@ -51,6 +57,11 @@ export default function MuscleBreakdown() {
     const data = categories.map(category => ({ ...category, value: counts[category.id] }));
     const total = data.reduce((sum, { value }) => sum + value, 0);
     const percentage = value => `${(value / total * 100).toFixed(1)}%`;
+    const dailyDurations = [...durationByDay.values()];
+    const workoutDays = dailyDurations.length;
+    const averageDuration = workoutDays
+        ? dailyDurations.reduce((sum, duration) => sum + duration, 0) / workoutDays
+        : null;
 
     return (
         <section className={styles.muscleBreakdown} aria-labelledby="muscle-breakdown-title">
@@ -59,25 +70,40 @@ export default function MuscleBreakdown() {
             {error && <p role="alert">{error}</p>}
             {!entries && !error && <p role="status">Loading workout breakdown…</p>}
             {entries && total === 0 && <p>Log a workout to see your breakdown.</p>}
-            {total > 0 && (
-                <div className={styles.breakdownContent}>
-                    <PieChart
-                        height={240}
-                        hideLegend
-                        series={[{
-                            data: data.filter(({ value }) => value > 0),
-                            valueFormatter: ({ value }) => percentage(value),
-                        }]}
-                    />
-                    <ul className={styles.breakdownLegend}>
-                        {data.map(({ id, label, color, value }) => (
-                            <li key={id}>
-                                <span className={styles.breakdownSwatch} style={{ backgroundColor: color }} />
-                                <span>{label}</span>
-                                <strong>{percentage(value)}</strong>
-                            </li>
-                        ))}
-                    </ul>
+            {entries && (
+                <div className={styles.workoutOverview}>
+                    {total > 0 && (
+                        <div className={styles.breakdownContent}>
+                            <PieChart
+                                height={240}
+                                hideLegend
+                                series={[{
+                                    data: data.filter(({ value }) => value > 0),
+                                    valueFormatter: ({ value }) => percentage(value),
+                                }]}
+                            />
+                            <ul className={styles.breakdownLegend}>
+                                {data.map(({ id, label, color, value }) => (
+                                    <li key={id}>
+                                        <span className={styles.breakdownSwatch} style={{ backgroundColor: color }} />
+                                        <span>{label}</span>
+                                        <strong>{percentage(value)}</strong>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                    <div className={styles.averageDuration}>
+                        <h3>Average Workout Duration</h3>
+                        {averageDuration === null ? (
+                            <p>No workout durations logged yet.</p>
+                        ) : (
+                            <>
+                                <p className={styles.durationValue}>{durationFormat.format(averageDuration)} min</p>
+                                <p>Across {workoutDays} logged workout {workoutDays === 1 ? "day" : "days"}</p>
+                            </>
+                        )}
+                    </div>
                 </div>
             )}
         </section>

@@ -230,7 +230,16 @@
     margin-top: 0;
 }
 
+.workoutOverview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 32px;
+}
+
 .breakdownContent {
+    flex: 1 1 500px;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -267,7 +276,31 @@
     border-radius: 50%;
 }
 
+.averageDuration {
+    flex: 1 1 220px;
+    padding: 20px;
+    border: 1px solid #d8e5fa;
+    border-radius: 12px;
+}
+
+.averageDuration h3,
+.averageDuration p:last-child {
+    margin: 0;
+}
+
+.durationValue {
+    margin: 8px 0;
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
 :global(html[data-theme="dark"]) .muscleBreakdown {
     border-color: #243049;
     background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .averageDuration {
+    border-color: #243049;
+    background: #0f1a33;
 }
