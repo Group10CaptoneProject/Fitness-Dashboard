@@ -112,7 +112,7 @@ def get_exercise_stats() -> pd.DataFrame:
     #loop through JSON file 
     exercise_stats = []
     equipment_names = {
-        "body only": "bodyweight", "body weight": "bodyweight", "dumbbell": "dumbbell", "dumbells": "dumbbell",
+        "body only": "bodyweight", "body weight": "bodyweight", "dumbbell": "dumbbell", "dunbells": "dumbbell",
         "kettlebells": "kettlebells", "bands": "resistance_bands",
         "machine": "machines", "exercise ball": "exercise_ball",
     }
@@ -268,7 +268,7 @@ def goal_priority(row, goal):
     """Rank catalog movements using explicit goal heuristics; preserve ties."""
     equipment = set(row["required_equipment"])
     name = row["exercise_name"].lower()
-    loaded = bool(equipment & {"dumbbell", "barbell", "kettlebells", "machines", "cable", "resistance_bands"})
+    loaded = bool(equipment & {"dumbbells", "barbell", "kettlebells", "machines", "cable", "resistance_bands"})
     conditioning = any(word in name for word in ("run", "jog", "jump", "burpee", "cycling", "rowing"))
     compound = any(word in name for word in ("squat", "deadlift", "press", "pull-up", "push-up", "lunge", "row"))
     if goal == "hypertrophy":

@@ -14,6 +14,7 @@ class UserProfileCreate(BaseModel):
     primary_goal: GoalEnum
     experience_level: ExperienceLevelEnum
     equipment_available: List[EquipmentEnum] = Field(..., min_length=1)
+    preferred_workout_days: List[DayOfWeekEnum] = Field(..., min_length=1, max_length=7)
     session_duration: int = Field(..., ge=10, le=180)
 
     #keep track of whether onboarding is done. 
@@ -25,6 +26,7 @@ class UserProfilePatch(BaseModel):
     primary_goal: Optional[GoalEnum] = None
     experience_level: Optional[ExperienceLevelEnum] = None
     equipment_available: Optional[List[EquipmentEnum]] = Field(default=None, min_length=1)
+    preferred_workout_days: Optional[List[DayOfWeekEnum]] = Field(default=None, min_length=1, max_length=7)
     session_duration: Optional[int] = Field(default=None, ge=10, le=180)
     is_onboarded: Optional[bool] = None
 
