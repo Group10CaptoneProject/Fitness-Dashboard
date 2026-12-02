@@ -46,6 +46,8 @@ function TrainingPlan(){
     const [trainingScore, setTrainingScore] = useState(null);
     const [scoreLoading, setScoreLoading] = useState(true);
     const [scoreError, setScoreError] = useState(false);
+    const [preferredWorkoutDays, setPreferredWorkoutDays] = useState(null);
+    const [workoutDaysError, setWorkoutDaysError] = useState(false);
     const [usingSavedPlan, setUsingSavedPlan] = useState(false);
 
     useEffect(() => {
@@ -61,10 +63,6 @@ function TrainingPlan(){
                 const params = new URLSearchParams();
                 if (goal) params.set("goal", goal);
                 if (focus) params.set("focus", focus);
-                // Send an explicit empty value when all equipment is deselected.
-                if (equipment !== null) {
-                    (equipment.length ? equipment : [""]).forEach(item => params.append("equipment", item));
-                }
                 const today = new Date();
                 const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
                 params.set("target_date", localDate);
@@ -102,7 +100,7 @@ function TrainingPlan(){
         }
         fetchRecommendations();
         return () => controller.abort();
-    }, [goal, focus, equipment, reload]);
+    }, [goal, focus, reload]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -132,6 +130,30 @@ function TrainingPlan(){
         return () => controller.abort();
     }, [reload]);
 
+    useEffect(() => {
+        const controller = new AbortController();
+        async function fetchPreferredWorkoutDays() {
+            try {
+                const token = localStorage.getItem("access_token");
+                if (!token) throw new Error("Sign in to see your workout preferences.");
+                const apiBase = (process.env.REACT_APP_API_URL || "http://localhost:8888").replace(/\/$/, "");
+                const response = await fetch(`${apiBase}/profile/user-profile`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
+                });
+                if (!response.ok) throw new Error("Unable to load workout preferences.");
+                const profile = await response.json();
+                if (!controller.signal.aborted) {
+                    setPreferredWorkoutDays(profile.preferred_workout_days ?? []);
+                }
+            } catch (error) {
+                if (!controller.signal.aborted) setWorkoutDaysError(true);
+            }
+        }
+        fetchPreferredWorkoutDays();
+        return () => controller.abort();
+    }, []);
+
     const factor = scoreLoading || scoreError ? null : intensityFactor(trainingScore);
     const restDay = factor === 0 && !usingSavedPlan;
     const adjustedExercises = restDay ? [] : exercises.map(exercise =>
@@ -148,6 +170,18 @@ function TrainingPlan(){
         day: 'numeric'
     };
     const formattedDate = today.toLocaleDateString('en-US', options);
+    const weekday = today.toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
+    let workoutDayStatus = "Checking your preferred workout days…";
+    let workoutDayClass = "";
+    if (workoutDaysError) {
+        workoutDayStatus = "Couldn’t load your preferred workout days.";
+    } else if (preferredWorkoutDays) {
+        const isPreferred = preferredWorkoutDays.some(day => day.toLowerCase() === weekday);
+        workoutDayClass = styles[isPreferred ? "preferred-day" : "non-preferred-day"];
+        workoutDayStatus = isPreferred
+            ? "Today is a preferred workout day."
+            : "Today is not a preferred workout day.";
+    }
 
     function toggleEquipment(item){
         setEquipment(current =>
@@ -218,6 +252,9 @@ function TrainingPlan(){
                                 {formattedDate}
                             </time>
                         </div>
+                    </div>
+                    <div className={`${styles.card} ${styles["workout-day-status"]} ${workoutDayClass}`} role="status">
+                        {workoutDayStatus}
                     </div>
                 </header>
 
