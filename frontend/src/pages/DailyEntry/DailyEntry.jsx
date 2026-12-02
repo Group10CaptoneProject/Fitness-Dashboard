@@ -540,54 +540,37 @@ const normalizeMuscleGroup = (group) => {
 const capitalize = (text) =>
   String(text || "").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+
 function mapSavedEntry(data, entryDate) {
   if (!data) return null;
 
-  // Accept either a single object or a list of entries
-  const saved = Array.isArray(data)
-    ? data.find(
-        (item) => String(item.entry_date).slice(0, 10) === entryDate
-      )
-    : data;
+  // The backend now returns one row per exercise.
+  const rows = (Array.isArray(data) ? data : [data]).filter(
+    (item) => String(item.entry_date).slice(0, 10) === entryDate
+  );
 
-  if (!saved) return null;
+  if (rows.length === 0) return null;
 
-  // Never show an entry that belongs to a different date
-  if (String(saved.entry_date).slice(0, 10) !== entryDate) return null;
+  // All rows for the date share the same daily wellness information.
+  const saved = rows[0];
 
-  let savedExercises = [];
-
-  if (Array.isArray(saved.exercises) && saved.exercises.length > 0) {
-    savedExercises = saved.exercises.map((exercise) => ({
-      ...createExercise(),
-      sets: exercise.sets, reps: exercise.reps, reps_by_set: exercise.reps_by_set,
-      duration: String(exercise.duration ?? ""),
-      muscleGroup: normalizeMuscleGroup(exercise.muscle_group),
-      muscleArea: exercise.muscle_area ?? "",
-      weights: String(exercise.weights ?? ""),
-      exercise: String(exercise.exercise_name ?? ""),
-      difficulty:
-        exercise.difficulty === null || exercise.difficulty === undefined
-          ? ""
-          : Number(exercise.difficulty),
-    }));
-  } else {
-    // Fallback for a flat, single-exercise row (daily_entries table shape)
-    savedExercises = [
-      {
-        ...createExercise(),
-        duration: String(saved.duration ?? ""),
-        muscleGroup: normalizeMuscleGroup(saved.muscle_category),
-        muscleArea: capitalize(saved.muscle_group),
-        weights: saved.weight ? String(saved.weight) : "",
-        exercise: String(saved.exercise_name ?? ""),
-        difficulty:
-          saved.difficulty === null || saved.difficulty === undefined
-            ? ""
-            : Number(saved.difficulty),
-      },
-    ];
-  }
+  const savedExercises = rows.map((exercise) => ({
+    ...createExercise(),
+    sets: exercise.sets,
+    reps: exercise.reps,
+    duration: String(exercise.duration ?? ""),
+    muscleGroup: normalizeMuscleGroup(exercise.muscle_category),
+    muscleArea: capitalize(exercise.muscle_group),
+    weights:
+      exercise.weight === null || exercise.weight === undefined
+        ? ""
+        : String(exercise.weight),
+    exercise: String(exercise.exercise_name ?? ""),
+    difficulty:
+      exercise.difficulty === null || exercise.difficulty === undefined
+        ? ""
+        : Number(exercise.difficulty),
+  }));
 
   return {
     goal: saved.goal ?? "",
@@ -630,33 +613,28 @@ function getLocalEntryKey(token, date) {
   return `daily_entry_${getUserIdFromToken(token)}_${date}`;
 }
 
-function buildBackendPayload(entry, token) {
-  const first = entry.exercises[0];
-  const totalDuration = entry.exercises.reduce(
-    (sum, exercise) => sum + exercise.duration,
-    0
-  );
-  const averageDifficulty = Math.round(
-    entry.exercises.reduce((sum, exercise) => sum + exercise.difficulty, 0) /
-      entry.exercises.length
-  );
 
+function buildBackendPayload(entry, exercise, token) {
   return {
     user_id: getUserIdFromToken(token) || localStorage.getItem("user_id"),
     entry_date: entry.entry_date,
-    // Backend requires 1-10 for these, the form allows 0-10
     sleep: entry.sleep,
     energy_level: Math.max(1, entry.energy_level),
     soreness: Math.max(1, entry.soreness),
     stress: Math.max(1, entry.stress),
     heart_rate: entry.heart_rate,
-    duration: totalDuration,
-    difficulty: Math.max(1, averageDifficulty),
-    muscle_category: groupToCategory[normalizeMuscleGroup(first.muscle_group)],
-    muscle_group: first.muscle_area.toLowerCase(),
-    exercise_name: first.exercise_name || first.muscle_area,
+    duration: Number(exercise.duration),
+    difficulty: Math.max(1, Number(exercise.difficulty)),
+    sets: Number(exercise.sets || 1),
+    reps: Number(exercise.reps || 1),
+    weight: Number(exercise.weights || 0),
+    muscle_category:
+      groupToCategory[exercise.muscleGroup],
+    muscle_group: exercise.muscleArea.toLowerCase(),
+    exercise_name: exercise.exercise.trim() || exercise.muscleArea,
   };
 }
+
 
 function DailyEntry() {
   const navigate = useNavigate();
@@ -734,12 +712,18 @@ function DailyEntry() {
     async function getScoreDates(token) {
       if (scoreDatesRef.current) return scoreDatesRef.current;
 
-      const scoresResponse = await fetchWithTimeout(SCORES_API_URL, {
-        method: "GET",
+     for (const exercise of entry.exercises) {
+      const response = await fetchWithTimeout(ENTRY_API_URL, {
+        method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify(buildBackendPayload(entry, exercise, token)),
       });
+
+  await readResponse(response, "Could not save your entry.");
+}
 
       if (!scoresResponse.ok) {
         throw new Error("Failed to fetch scores");

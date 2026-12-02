@@ -206,7 +206,7 @@ const emptyProfile = {
 function toProfileForm(fitnessData, profileData) {
   const asText = (value) => (value == null ? "" : String(value));
 
-  return {
+    return {
     age: asText(fitnessData.age),
     gender: fitnessData.gender || "",
     height: asText(fitnessData.height),
@@ -217,9 +217,10 @@ function toProfileForm(fitnessData, profileData) {
     equipment: Array.isArray(profileData.equipment_available)
       ? profileData.equipment_available
       : [],
-    workout_days: Array.isArray(profileData.preferred_workout_days)
-      ? profileData.preferred_workout_days
+    workout_days: Array.isArray(fitnessData.preferred_workout_days)
+      ? fitnessData.preferred_workout_days
       : [],
+    weekly_split: fitnessData.weekly_split || {},
   };
 }
 
@@ -859,13 +860,13 @@ async function toggleTheme() {
         gender: profileForm.gender,
         height: Number(profileForm.height),
         weight: Number(profileForm.weight),
+        preferred_workout_days: profileForm.workout_days,
       };
 
       const userProfile = {
         primary_goal: profileForm.goal,
         experience_level: profileForm.experience,
         equipment_available: profileForm.equipment,
-        preferred_workout_days: profileForm.workout_days,
         session_duration: Number(profileForm.session_duration),
       };
 
