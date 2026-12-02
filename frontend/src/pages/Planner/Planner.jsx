@@ -17,9 +17,45 @@ function Planner() {
   const [loadingWorkouts, setLoadingWorkouts] = useState(true);
   const [workoutError, setWorkoutError] = useState("");
   const [updatingWorkouts, setUpdatingWorkouts] = useState(false);
+  const [preferredWorkoutDays, setPreferredWorkoutDays] = useState(null);
+  const [workoutDaysError, setWorkoutDaysError] = useState(false);
   const day = selectedDay.toLowerCase();
   const dayWorkouts = workouts.filter((workout) => workout.day === day);
   const savedIds = new Set(dayWorkouts.map((workout) => workout.exercise_id));
+  const isPreferredDay = preferredWorkoutDays?.includes(day);
+  let preferredDayMessage = "Checking your preferred workout days…";
+  if (workoutDaysError) {
+    preferredDayMessage = "Couldn’t load your preferred workout days.";
+  } else if (isPreferredDay !== undefined) {
+    preferredDayMessage = isPreferredDay
+      ? `${selectedDay} is a preferred workout day.`
+      : `${selectedDay} is not a preferred workout day.`;
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadPreferredWorkoutDays() {
+      try {
+        const token = localStorage.getItem("access_token");
+        if (!token) throw new Error("Sign in to see workout preferences");
+        const response = await fetch(`${apiBase}/profile/user-profile`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Could not load workout preferences");
+        const profile = await response.json();
+        if (!controller.signal.aborted) {
+          setPreferredWorkoutDays((profile.preferred_workout_days ?? []).map((day) => day.toLowerCase()));
+        }
+      } catch {
+        if (!controller.signal.aborted) setWorkoutDaysError(true);
+      }
+    }
+
+    loadPreferredWorkoutDays();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -169,6 +205,9 @@ function Planner() {
           </section>
           <section className = {styles["search-section"]}>
             <h2>{selectedDay}'s Workouts</h2>
+            <div className={styles["workout-day-status"]} data-preferred={isPreferredDay} role="status">
+              {preferredDayMessage}
+            </div>
             <div aria-live="polite">
               {loadingWorkouts && <p>Loading saved exercises…</p>}
               {workoutError && <p>{workoutError}</p>}
