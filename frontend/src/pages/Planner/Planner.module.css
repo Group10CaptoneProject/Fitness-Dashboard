@@ -55,6 +55,23 @@
     color: white;
     border: 1px solid #1d4fc5;
 }
+.workout-day-status{
+    border: 1px solid #d6e2ff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 600;
+}
+
+.workout-day-status[data-preferred="true"]{
+    color: #166534;
+    border-color: currentColor;
+}
+
+.workout-day-status[data-preferred="false"]{
+    color: #b91c1c;
+    border-color: currentColor;
+}
+
 .search-section{
     min-width: 0;
     background: white;
@@ -156,6 +173,20 @@
 :global(html[data-theme="dark"]) .search-section {
     border-color: #243049;
     background: #111a2c;
+}
+
+:global(html[data-theme="dark"]) .workout-day-status{
+    border-color: #243049;
+}
+
+:global(html[data-theme="dark"]) .workout-day-status[data-preferred="true"]{
+    color: #86efac;
+    border-color: currentColor;
+}
+
+:global(html[data-theme="dark"]) .workout-day-status[data-preferred="false"]{
+    color: #fca5a5;
+    border-color: currentColor;
 }
 
 :global(html[data-theme="dark"]) .search-bar input {
