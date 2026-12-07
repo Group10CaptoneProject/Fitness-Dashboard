@@ -16,7 +16,6 @@ from sqlalchemy.orm import selectinload
 
 from .db import User, UserFitnessProfile, UserProfile, DailyEntry, TargetPlan, MuscleCategoryEnum, MuscleGroupEnum, ExperienceLevelEnum, EquipmentEnum, GoalEnum, get_db, RejectedExercise, async_session_maker
 from .db import PlannedExercise
-from .routes.AnalyticsRoute import generate_weekly_workout
 from .analytics import get_entries_by_id, get_daily_score, get_target_plan, get_user_profile, get_rejected_exercises
 from .security import get_current_user
 from .routes.profile import get_fitness_profile
@@ -314,7 +313,6 @@ async def exercise_recommendation(
         return {
             "id": exercise_id,
             "name": name,
-            "muscle_group": details.get("muscle_group"),
             "target_muscle": details.get("targeted_muscles", ()),
             "equipment": details.get("required_equipment", ()),
             "gif_url": gif_url if pd.notna(gif_url) else None,
@@ -397,39 +395,23 @@ async def exercise_recommendation(
     print("Total exercises:", len(exercise_data))
     print("After equipment/rejected filter:", len(available_exercises))
 
-    # Map frontend muscle-group enum values to exercise catalog categories
-    MUSCLE_GROUP_MAPPING = {
-        "biceps": "upper arms",
-        "triceps": "upper arms",
-        "quads": "upper legs",
-        "hamstrings": "upper legs",
-        "glutes": "upper legs",
-        "calves": "lower legs",
-        "abs": "waist",
-    }
-
     # Determine today's muscle groups
     fitness_profile = await get_fitness_profile(current_user, db)
 
     if muscle_groups:
-        selected_groups = normalized_values(muscle_groups)
+        today_muscle_groups = normalized_values(muscle_groups)
 
     elif fitness_profile and fitness_profile.weekly_split:
         weekly_split = {
             day.lower(): groups
             for day, groups in fitness_profile.weekly_split.items()
         }
-        selected_groups = normalized_values(
+        today_muscle_groups = normalized_values(
             weekly_split.get(target_day_name, [])
         )
 
     else:
-        selected_groups = []
-
-    today_muscle_groups = {
-        MUSCLE_GROUP_MAPPING.get(group, group)
-        for group in selected_groups
-    }
+        today_muscle_groups = []
 
     # Filter exercises by focus or selected muscle groups
     print("\n--- MUSCLE GROUP DEBUG ---")
@@ -603,7 +585,7 @@ async def test_exercise_recommendation():
         """))
         print("PYTHON WEEKLY SPLIT COLUMN:", result.fetchall())
 
-    test_user_id = uuid.UUID("2aee0c5a-b1e7-42d1-b31b-17b3c4e2be68")
+    test_user_id = uuid.UUID("df83bdb6-8b5d-4a19-9eda-d3a579acd7a9")
 
     async with async_session_maker() as db:
 
@@ -734,135 +716,8 @@ async def save_removed_exercise(request: RejectedExerciseCreate, current_user: U
         await db.commit()  
         return {"message": "Exercises succesffuly rejected"} 
 
-async def test_predict_workout():
-    # 1. Inspect the database table columns
-    async with async_session_maker() as db:
-        result = await db.execute(text("""
-            SELECT
-                table_catalog,
-                table_schema,
-                table_name,
-                column_name,
-                data_type
-            FROM information_schema.columns
-            WHERE table_schema = 'public'
-              AND table_name = 'user_profiles'
-            ORDER BY ordinal_position
-        """))
-
-        print("PYTHON USER_PROFILES COLUMNS:")
-        for row in result.fetchall():
-            print(row)
-
-        result = await db.execute(text("""
-            SELECT
-                current_database(),
-                current_schema(),
-                inet_server_addr(),
-                inet_server_port(),
-                current_setting('search_path')
-        """))
-
-        print("PYTHON DATABASE:", result.fetchone())
-    
-    async with async_session_maker() as db:
-        result = await db.execute(text("""
-            SELECT
-                current_database(),
-                current_schema(),
-                inet_server_addr(),
-                inet_server_port(),
-                version()
-        """))
-
-    print("PYTHON CONNECTION:", result.fetchone())
-    
-    from .routes.AnalyticsRoute import predict_workout
-    async with async_session_maker() as db:
-        result = await db.execute(text("""
-        SELECT
-            current_database(),
-            current_schema(),
-            current_setting('search_path')
-        """))
-        print("PYTHON DATABASE:", result.fetchone())
-
-        result = await db.execute(text("""
-            SELECT table_schema, table_name, column_name
-            FROM information_schema.columns
-            WHERE table_name = 'user_profiles'
-            AND column_name = 'weekly_split'
-        """))
-        print("PYTHON WEEKLY SPLIT COLUMN:", result.fetchall())
-
-    test_user_id = uuid.UUID("2aee0c5a-b1e7-42d1-b31b-17b3c4e2be68")
-
-    async with async_session_maker() as db:
-
-        # 1. Load the test user and both profiles
-        result = await db.execute(
-            select(User)
-            .options(
-                selectinload(User.profile),
-                selectinload(User.fitness_profile)
-            )
-            .where(User.user_id == test_user_id)
-        )
-
-        current_user = result.scalar_one_or_none()
-
-        if current_user is None:
-            print("No users found.")
-            return
-
-        if current_user.profile is None:
-            print("No user profile found.")
-            return
-
-        if current_user.fitness_profile is None:
-            print("No fitness profile found.")
-            return
-
-        # 2. Set the test weekly split
-        test_weekly_split = {
-            "Monday": ["chest", "shoulders"],
-            "Wednesday": ["back", "upper arms"],
-            "Friday": ["upper legs", "lower legs"]
-        }
-
-        current_user.fitness_profile.weekly_split = test_weekly_split
-        await db.commit()
-
-        print("Profile equipment:", current_user.profile.equipment_available)
-        print("Saved weekly split:", current_user.fitness_profile.weekly_split)
-
-        # 3. Run the complete workout prediction
-        workout = await predict_workout(
-            current_user=current_user,
-            db=db,
-            target_date=date(2026, 12, 2), 
-            muscle_groups = [MuscleGroupEnum.BACK, MuscleGroupEnum.BICEPS]
-        )
-
-        # 4. Display the predicted workout
-        print("\nPredicted Workout")
-        print("Day:", workout["day"])
-        print("Date:", workout["date"])
-
-        print("\nWorkout Plan:")
-
-        for exercise_name, details in workout["workout_plan"].items():
-            print(
-                "\nExercise:", exercise_name,
-                "| Muscle group:", details.get("muscle_group"),
-                "| Target muscle:", details.get("target_muscle"),
-                "| Equipment:", details.get("equipment"),
-                "| Recommended weight:", details.get("recommended_weight"),
-                "| GIF:", details.get("gif_url")
-            )
-
 def main():
-    asyncio.run(test_predict_workout())
+    asyncio.run(test_exercise_recommendation())
 
 if __name__ == "__main__":
     main()
