@@ -13,6 +13,7 @@ class UserProfileCreate(BaseModel):
     primary_goal: GoalEnum
     experience_level: ExperienceLevelEnum
     equipment_available: List[EquipmentEnum] = Field(..., min_length=1)
+    preferred_workout_days: List[DayOfWeekEnum] = Field(..., min_length=1, max_length=7)
     session_duration: int = Field(..., ge=10, le=180)
 
     #keep track of whether onboarding is done. 
@@ -24,6 +25,7 @@ class UserProfilePatch(BaseModel):
     primary_goal: Optional[GoalEnum] = None
     experience_level: Optional[ExperienceLevelEnum] = None
     equipment_available: Optional[List[EquipmentEnum]] = Field(default=None, min_length=1)
+    preferred_workout_days: Optional[List[DayOfWeekEnum]] = Field(default=None, min_length=1, max_length=7)
     session_duration: Optional[int] = Field(default=None, ge=10, le=180)
     is_onboarded: Optional[bool] = None
 
@@ -41,8 +43,7 @@ class UserFitnessProfileCreate(BaseModel):
     age: int = Field(..., ge=12, le=120)
     height: int = Field(..., ge=50, le=250, description="Height in cm")
     weight:int = Field(..., ge=20, le=300, description="Weight in lbs")
-    preferred_workout_days: List[DayOfWeekEnum] = Field(..., min_length=1, max_length=7)
-    weekly_split: Optional[dict] = None
+
 
 # Allow updating only the fields sent by the frontend.
 class UserFitnessProfilePatch(BaseModel):
@@ -50,8 +51,6 @@ class UserFitnessProfilePatch(BaseModel):
     age: Optional[int] = Field(default=None, ge=12, le=120)
     height: Optional[int] = Field(default=None, ge=50, le=250, description="Height in cm")
     weight: Optional[int] = Field(default=None, ge=20, le=300, description="Weight in lbs")
-    preferred_workout_days: Optional[List[DayOfWeekEnum]] = Field(default=None, min_length=1, max_length=7)
-    weekly_split: Optional[dict] = None
 
 
 class UserFitnessProfileResponse(UserFitnessProfileCreate):
@@ -75,9 +74,9 @@ class DailyEntryCreate(BaseModel):
 
 
     # Replaced duration with mechanical load metrics (for next week?)
-    sets: int = Field(..., ge=1, le=100)
-    reps: int = Field(..., ge=1, le=200)
-    weight: float = Field(..., ge=0, le=2000, description="Weight in lbs or kg")
+    #sets: int = Field(..., ge=1, le=100)
+    #reps: int = Field(..., ge=1, le=200)
+    #weight: float = Field(..., ge=0, le=2000, description="Weight in lbs or kg")
 
 
     # Mandatory exercise fields

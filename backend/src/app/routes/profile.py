@@ -53,7 +53,7 @@ async def get_fitness_profile(current_user: User = Depends(get_current_user), db
             age=22,
             height=170,
             weight=140,
-            preferred_workout_days=["Monday", "Tuesday"],
+            preferred_workout_days=[],
             weekly_split={"Monday": "Back, Triceps, Shoulders", "Tuesday": "Chest, Biceps, Glutes"}
         )
 
@@ -84,7 +84,8 @@ async def update_fitess_profile(fitness_profile: UserFitnessProfilePatch, curren
             "age": 22,
             "height": 170,
             "weight": 140,
-            "weekly_split": {"Monday", "Tuesday", "Thursday", "Friday"},
+            "preferred_workout_days": [],
+            "weekly_split": {},
         }
         profile_defaults.update(fitness_profile_dict)
 
@@ -125,6 +126,9 @@ async def patch_user_profile(profile_data: UserProfilePatch, current_user: User 
         #get equipment 
         profile_data_dict["equipment_available"] = [item.value if hasattr(item, "value") else item for item in profile_data_dict["equipment_available"]]
 
+    if "preferred_workout_days" in profile_data_dict and profile_data_dict["preferred_workout_days"]:
+        profile_data_dict["preferred_workout_days"] = [day.value if hasattr(day, "value") else day for day in profile_data_dict["preferred_workout_days"]]
+
     #create the user profile if it does not exist
     if not user_profile:
         # Supply defaults when creating a profile from a partial PATCH request.
@@ -132,6 +136,7 @@ async def patch_user_profile(profile_data: UserProfilePatch, current_user: User 
             "primary_goal": "healthy_lifestyle",
             "experience_level": "beginner",
             "equipment_available": ["dumbbells", "bodyweight"],
+            "preferred_workout_days": ["monday"],
             "session_duration": 60,
             "is_onboarded": False,
         }
@@ -173,6 +178,7 @@ async def get_or_create_user_profile(current_user: User  =Depends(get_current_us
             primary_goal="healthy_lifestyle",
             experience_level="beginner",
             equipment_available=["dumbbells", "bodyweight"],
+            preferred_workout_days=["monday"],
             session_duration=60,
             is_onboarded=False,
         )
@@ -219,6 +225,7 @@ async def complete_onboarding(current_user: User = Depends(get_current_user), db
             primary_goal="healthy_lifestyle",
             experience_level="beginner",
             equipment_available=["dumbbells", "bodyweight"],
+            preferred_workout_days=["monday"],
             session_duration=60,
             is_onboarded=True,
         )

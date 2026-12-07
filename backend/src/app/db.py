@@ -136,6 +136,13 @@ class UserProfile(Base):
         default=list,
     )
 
+    # Multiple preferred workout days
+    preferred_workout_days: Mapped[List[str]] = mapped_column(
+        ARRAY(String),
+        nullable=False,
+        default=list,
+    )
+
     #keep track of whether onboarding is done.
     is_onboarded: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
@@ -144,18 +151,6 @@ class UserProfile(Base):
         Integer,
         nullable=False,
         default=60,
-    )
-
-    preferred_workout_days: Mapped[List[str]] = mapped_column(
-        ARRAY(String),
-        nullable=True,
-        default=list,
-    )
-
-    weekly_split: Mapped[dict] = mapped_column(
-        JSON,
-        nullable=True,
-        default=dict,
     )
 
     user: Mapped["User"] = relationship("User", back_populates="profile",)
@@ -227,10 +222,10 @@ class DailyEntry(Base):
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())  
 
-    user: Mapped["User"] = relationship(
-    "User",
-    back_populates="daily_entries"
-)
+    user: Mapped["User"] = relationship("User", back_populates="daily_entries")
+    __table_args__ = (
+        UniqueConstraint("user_id", "entry_date", name="unique_user_daily_entry"),
+    )
 
 #score table (output)
 class DailyScore(Base):

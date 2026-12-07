@@ -7,7 +7,6 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates 
 
 from sqlalchemy import select
-from sqlalchemy.orm import load_only
 from decimal import Decimal
 from datetime import date, timedelta
 from app.db import async_session_maker, MuscleCategoryEnum, MuscleGroupEnum, DailyEntry, DailyScore, TargetPlan, User, UserProfile, UserFitnessProfile, RejectedExercise
@@ -481,25 +480,9 @@ async def show_score_trends(user_id: uuid.UUID):
     return fig 
 
 #for weight adjustment formula
-# For weight adjustment formula
 async def get_user_profile(user_id: uuid.UUID):
     async with async_session_maker() as session:
-        stmt = (
-            select(UserProfile)
-            .options(
-                load_only(
-                    UserProfile.user_id,
-                    UserProfile.primary_goal,
-                    UserProfile.experience_level,
-                    UserProfile.equipment_available,
-                    UserProfile.is_onboarded,
-                    UserProfile.session_duration,
-                    UserProfile.preferred_workout_days,
-                )
-            )
-            .where(UserProfile.user_id == user_id)
-        )
-
+        stmt = select(UserProfile).where(UserProfile.user_id == user_id)
         result = await session.execute(stmt)
         return result.scalar_one_or_none()
 
