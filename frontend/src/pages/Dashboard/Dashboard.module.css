@@ -206,11 +206,21 @@
 .guideSection { 
     margin-top: 40px;
 }
+
+.progressSection h2 {
+    margin: 0 0 8px;
+}
+
+.progressSection > p {
+    margin-top: 0;
+}
+
 .guideSection > p { 
     color: #64748b; 
     line-height: 1.6; 
     margin-bottom: 24px; 
 }
+
 .guideSteps {
     position: relative;
     display: grid;

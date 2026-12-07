@@ -156,7 +156,8 @@ function Dashboard(){
                     </div>
                 </div>
                 {/* Training banner and activity calendar */}
-                <section className={styles.guideSection} aria-labelledby="progress-title">
+                <section className={`${styles.guideSection} ${styles.progressSection}`} aria-labelledby="progress-title"
+>
                     <h2 id="progress-title">Look at your progress</h2>
                     <p>
                         Track your activity, review today's training scores, and see how your training has changed over the latest seven days.

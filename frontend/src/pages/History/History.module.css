@@ -42,9 +42,12 @@
 }
 
 .header h1{
-    margin: 0.83em 0;
-    font-size: 1.5em;
-    font-weight: 700;
+    margin: 0 0 5px;
+    color: #000;
+    font-size: clamp(29px, 2.1vw, 34px);
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    line-height: 1.15;
 }
 
 .description{
@@ -56,8 +59,11 @@
 
 .description p{
     margin: 0;
-    font-size: 1rem;
+    color: #64748b;
+    font-size: clamp(14px, 1.1vw, 16px);
+    line-height: 1.4;
 }
+
 .log-section{
     min-width: 0;
     background: white;
